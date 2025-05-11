@@ -1,0 +1,113 @@
+from moviepy.editor import *
+import os
+import random
+import textgen
+import audiogen
+import subgen
+import concurrent.futures
+import pysrt
+from moviepy.config import change_settings
+
+change_settings({"IMAGEMAGICK_BINARY": r"C:\Users\Alessandro\Projects\DoomLearningPy\ImageMagick\magick.exe"})
+
+def generate_all_audio(segments):
+    audio_clips = []
+    audio_files = []
+
+    def worker(segment, index):
+        audio_clip, audio_file = audiogen.generate_audio(segment, index)
+        return index, audio_clip, audio_file
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=4) as executor:
+        futures = [executor.submit(worker, segment, i) for i, segment in enumerate(segments)]
+        for future in concurrent.futures.as_completed(futures):
+            index, audio_clip, audio_file = future.result()
+            audio_clips.append((index, audio_clip))
+            audio_files.append((index, audio_file))
+
+    # Sort to maintain original order
+    audio_clips.sort(key=lambda x: x[0])
+    audio_files.sort(key=lambda x: x[0])
+
+    return [clip for _, clip in audio_clips], [file for _, file in audio_files]
+
+
+def run_pipeline(input_text):
+    segments = [{'text': r.strip()} for r in input_text.strip().split('\n') if r.strip()]
+
+    audio_clips, audio_files = generate_all_audio(segments)
+
+    # Concatenate all audio clips
+    final_audio = concatenate_audioclips(audio_clips)
+    final_audio_file = "temp_combined_audio.mp3"
+    final_audio.write_audiofile(final_audio_file)
+
+    # Generate one subtitle file from the full audio
+    subtitle_file = subgen.generate_subtitles(final_audio_file, "combined.srt")
+    subgen.convert_simple_srt("combined.srt", "combined_converted.srt")
+    subgen.convert_srt_to_uppercase("combined_converted.srt", "combined_maiusc.srt")
+    subtitle_file = "combined_maiusc.srt"
+    # Clean up temporary files
+    os.remove("combined.srt")
+    os.remove("combined_converted.srt")
+
+    # Clean up individual audio files
+    for _, audio_file in enumerate(audio_files):
+        if os.path.exists(audio_file):
+            os.remove(audio_file)
+
+    return final_audio, final_audio_file, subtitle_file
+
+def create_video(input_file, background_video, output_file):
+    final_audio, final_audio_file, subtitle_file = run_pipeline(input_file)
+
+    # Prepara il video di background
+    bg_clip = VideoFileClip(background_video).loop(duration=final_audio.duration)
+    bg_clip = bg_clip.set_duration(final_audio.duration)
+
+    # Crea i sottotitoli in stile TikTok (parola per parola, centrati e grandi)
+    subtitles = pysrt.open(subtitle_file, encoding='utf-8')
+    subtitle_clips = []
+
+    for sub in subtitles:
+        start_time = sub.start.hours * 3600 + sub.start.minutes * 60 + sub.start.seconds + sub.start.milliseconds / 1000.0
+        end_time = sub.end.hours * 3600 + sub.end.minutes * 60 + sub.end.seconds + sub.end.milliseconds / 1000.0
+
+        text_clip = (
+            TextClip(sub.text, fontsize=60, color='white', stroke_color='black', stroke_width=2, font='Arial-Bold')
+            .set_position(lambda t: ('center', 170+t))
+            .set_start(start_time)
+            .set_end(end_time)
+        )
+        subtitle_clips.append(text_clip)
+
+    # Combina background + sottotitoli
+    all_clips = [bg_clip] + subtitle_clips
+    final_video = CompositeVideoClip(all_clips).set_audio(final_audio)
+
+    # Esporta il video finale
+    final_video.write_videofile(output_file, codec='libx264', preset='ultrafast', audio_codec='aac', threads=4)
+
+    # Pulisce i file temporanei
+    if os.path.exists(final_audio_file):
+        os.remove(final_audio_file)
+    if os.path.exists(subtitle_file):
+        os.remove(subtitle_file)
+
+
+random.seed(42)  # Set a seed for reproducibility
+val = random.randint(0, 15)
+
+val = 4 # For testing purposes, set val to 4
+
+queryName = f'queries/query{val}.txt'
+videoName = f'videos/video{val}.mp4'
+
+# Obtain response from textgen.py
+response = textgen.generate_text(textgen.client, queryName)
+
+create_video(
+    input_file=response.text,
+    background_video=videoName,
+    output_file='output.mp4'
+)

@@ -1,0 +1,5 @@
+.venv/
+old/
+videos/
+output.mp4
+ENVIRONMENT.env
