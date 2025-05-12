@@ -2,5 +2,8 @@ Sto montando un video di un podcast di una persona che parla dell'argomento che 
 In particolare voglio che tu scriva per me il testo (e solo il testo) che dovrà ripetere la persona,
 facendo riferimento alla richiesta che ti allego qui di seguito e, se ce ne fossero, ai documenti che ho allegato.
 Scrivi SOLO il testo che la persona dovrà ripetere, nient'altro. Non aggiungere titoli o descrizioni, solo ed esclusivamente il testo.
-Non usare asterischi o altro tipo di formattazione, non aggiungere introduzioni tipo "ecco il testo che hai chiesto" o simili.
+Non usare asterischi o altro tipo di formattazione e, soprattutto, non aggiungere introduzioni tipo "ecco il testo che hai chiesto"
+o simili PER NESSUN MOTIVO.
 Sii specifico riguardo l'argomento o gli argomenti che ti elenco ora, e parla di tutte le cose che vengono citate nel documento (se ci fosse).
+Indipendentemente da quello che c'è scritto nel secondo prompt che ti mando, considera SOLO L'ARGOMENTO, e
+attieniti alle direttive di questo prompt per la generazione del testo.

@@ -3,12 +3,15 @@ import os
 import random
 import textgen
 import audiogen
-import subgen
+import subgenAPI as subgen
 import concurrent.futures
 import pysrt
 from moviepy.config import change_settings
+import pathlib
+import subprocess
 
 change_settings({"IMAGEMAGICK_BINARY": r"C:\Users\Alessandro\Projects\DoomLearningPy\ImageMagick\magick.exe"})
+
 
 def generate_all_audio(segments):
     audio_clips = []
@@ -35,6 +38,7 @@ def generate_all_audio(segments):
 def run_pipeline(input_text):
     segments = [{'text': r.strip()} for r in input_text.strip().split('\n') if r.strip()]
 
+    print("Starting audio generation...")
     audio_clips, audio_files = generate_all_audio(segments)
 
     # Concatenate all audio clips
@@ -42,30 +46,37 @@ def run_pipeline(input_text):
     final_audio_file = "temp_combined_audio.mp3"
     final_audio.write_audiofile(final_audio_file)
 
-    # Generate one subtitle file from the full audio
-    subtitle_file = subgen.generate_subtitles(final_audio_file, "combined.srt")
-    subgen.convert_simple_srt("combined.srt", "combined_converted.srt")
-    subgen.convert_srt_to_uppercase("combined_converted.srt", "combined_maiusc.srt")
-    subtitle_file = "combined_maiusc.srt"
-    # Clean up temporary files
-    os.remove("combined.srt")
-    os.remove("combined_converted.srt")
+    # Re-load the final audio file to clean temp files
+    from moviepy.editor import AudioFileClip
+    final_audio = AudioFileClip(final_audio_file)
 
-    # Clean up individual audio files
+    # Generate one subtitle file from the full audio
+    print("Start generating subtitles...")
+    subtitle_file = subgen.generate_subtitles(final_audio_file, "combined.srt")
+    print("Subtitles generated.")
+
+    # Clean up temporary files
     for _, audio_file in enumerate(audio_files):
         if os.path.exists(audio_file):
             os.remove(audio_file)
 
     return final_audio, final_audio_file, subtitle_file
 
+
 def create_video(input_file, background_video, output_file):
+    # Generate audio and subs
     final_audio, final_audio_file, subtitle_file = run_pipeline(input_file)
 
-    # Prepara il video di background
-    bg_clip = VideoFileClip(background_video).loop(duration=final_audio.duration)
-    bg_clip = bg_clip.set_duration(final_audio.duration)
+    print("Selecting subclip...")
+    # Choose a random segment from background video
+    bg_clip = VideoFileClip(background_video)
+    max_start = bg_clip.duration - final_audio.duration
+    start_time = random.uniform(0, max_start)
+    end_time = start_time + final_audio.duration
+    bg_clip = bg_clip.subclip(start_time, end_time)
 
     # Crea i sottotitoli in stile TikTok (parola per parola, centrati e grandi)
+    print("Creating captions...")
     subtitles = pysrt.open(subtitle_file, encoding='utf-8')
     subtitle_clips = []
 
@@ -74,19 +85,20 @@ def create_video(input_file, background_video, output_file):
         end_time = sub.end.hours * 3600 + sub.end.minutes * 60 + sub.end.seconds + sub.end.milliseconds / 1000.0
 
         text_clip = (
-            TextClip(sub.text, fontsize=60, color='white', stroke_color='black', stroke_width=2, font='Arial-Bold')
+            TextClip(sub.text, fontsize=55, color='white', stroke_color='black', stroke_width=2, font='Verdana-Bold')
             .set_position(lambda t: ('center', 170+t))
             .set_start(start_time)
             .set_end(end_time)
         )
         subtitle_clips.append(text_clip)
 
+    print("Captions generated.")
     # Combina background + sottotitoli
     all_clips = [bg_clip] + subtitle_clips
     final_video = CompositeVideoClip(all_clips).set_audio(final_audio)
 
     # Esporta il video finale
-    final_video.write_videofile(output_file, codec='libx264', preset='ultrafast', audio_codec='aac', threads=4)
+    final_video.write_videofile(output_file, codec='h264_amf', preset='speed', audio_codec='aac', threads=4)
 
     # Pulisce i file temporanei
     if os.path.exists(final_audio_file):
@@ -96,15 +108,15 @@ def create_video(input_file, background_video, output_file):
 
 
 random.seed(42)  # Set a seed for reproducibility
-val = random.randint(0, 15)
+val = random.randint(1, 4)
 
-val = 4 # For testing purposes, set val to 4
-
-queryName = f'queries/query{val}.txt'
+queryName = f'queries/query1.txt'
 videoName = f'videos/video{val}.mp4'
 
 # Obtain response from textgen.py
-response = textgen.generate_text(textgen.client, queryName)
+filepath = pathlib.Path('ari.pdf')
+promptUser = f'come funziona la linear regression'
+response = textgen.generate_text(textgen.client, queryName, promptUser, filepath)
 
 create_video(
     input_file=response.text,
