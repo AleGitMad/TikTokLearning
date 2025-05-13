@@ -5,8 +5,6 @@ import os
 load_dotenv(dotenv_path='ENVIRONMENT.env')
 aai.settings.api_key=os.getenv('ASSEMBLYAI_API_KEY')
 
-# audio_file = "temp_audio_5.mp3"
-
 
 ### BEGIN UTILITY FUNCTIONS ###
 def convert_time_range(start_ms: str, end_ms: str) -> str:
