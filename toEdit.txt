@@ -1,1 +1,4 @@
 * audio generation module
+* fix os remove
+* embed query in textgen
+* fix codec

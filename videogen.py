@@ -1,18 +1,14 @@
 from moviepy.editor import *
 import os
 import random
-import textgen
 import audiogen
 import subgenAPI as subgen
 import concurrent.futures
-import pysrt
 from moviepy.config import change_settings
-import pathlib
-import subprocess
 
 change_settings({"IMAGEMAGICK_BINARY": r"C:\Users\Alessandro\Projects\DoomLearningPy\ImageMagick\magick.exe"})
 
-
+### BEGIN UTILITY FUNCTIONS ###
 def generate_all_audio(segments):
     audio_clips = []
     audio_files = []
@@ -63,6 +59,7 @@ def run_pipeline(input_text):
     return final_audio, final_audio_file, subtitle_file
 
 
+### BEGIN API FUNCTION ###
 def create_video(input_file, background_video, output_file):
     # Generate audio and subs
     final_audio, final_audio_file, subtitle_file = run_pipeline(input_file)
@@ -74,14 +71,14 @@ def create_video(input_file, background_video, output_file):
     start_time = random.uniform(0, max_start)
     end_time = start_time + final_audio.duration
     bg_clip = bg_clip.subclip(start_time, end_time)
-
-    bg_clip = bg_clip.set_audio(final_audio)
+    print("Subclip selected.")
 
     # Esporta il video finale
-    bg_clip.write_videofile(output_file, codec='h264_amf',
+    bg_clip.write_videofile(output_file, codec='hevc_amf',
+                            # audio=final_audio_file,
                             preset='speed', audio_codec='aac',
                             threads=4, verbose=False,
-                            ffmpeg_params=["-vf", "subtitles=combined.srt:force_style='FontName=Arial-Bold,FontSize=20,MarginV=200'"]
+                            ffmpeg_params=["-vf", "subtitles=combined.srt:force_style='FontName=Verdana-Bold,FontSize=20,MarginV=200'"]
                             )
 
     # Pulisce i file temporanei
@@ -91,18 +88,27 @@ def create_video(input_file, background_video, output_file):
         os.remove(subtitle_file)
 
 
-val = random.randint(1, 4)
+### BEGIN TEST FUNCTION ###
+def create_video_test(background_video, output_file):
 
-queryName = f'queries/query1.txt'
-videoName = f'videos/video{val}.mp4'
+    audio_file = "temp_combined_audio.mp3"
+    audio_clip = AudioFileClip(audio_file)
 
-# Obtain response from textgen.py
-filepath = pathlib.Path('ari.pdf')
-promptUser = f'la fotosintesi'
-response = textgen.generate_text(textgen.client, queryName, promptUser, filepath)
+    print("Selecting subclip...")
+    # Choose a random segment from background video
+    bg_clip = VideoFileClip(background_video)
+    max_start = bg_clip.duration - audio_clip.duration
+    start_time = random.uniform(0, max_start)
+    end_time = start_time + audio_clip.duration
+    bg_clip = bg_clip.subclip(start_time, end_time)
+    print("Subclip selected.")
 
-create_video(
-    input_file=response.text,
-    background_video=videoName,
-    output_file='output.mp4'
-)
+    # Esporta il video finale
+    bg_clip.write_videofile(output_file, codec='h264_amf',
+                            audio=audio_file,
+                            bitrate='7500k',
+                            audio_bitrate='192k',
+                            preset='speed', audio_codec='aac',
+                            threads=4, verbose=False,
+                            ffmpeg_params=["-vf", "subtitles=combined.srt:force_style='FontName=Verdana-Bold,FontSize=20,MarginV=200'"]
+                            )

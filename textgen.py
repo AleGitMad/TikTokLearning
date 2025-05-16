@@ -12,8 +12,10 @@ client = genai.Client(api_key=GOOGLE_API_KEY)
 def generate_text(client, queryName, promptUser, filepath=None):
     with open(queryName, 'r') as file:
         prompt = file.read()
-
-    contents = [prompt, promptUser]
+    
+    # Append the user prompt to the file content
+    prompt += f"\n{promptUser}"
+    contents = [prompt]
 
     # Se filepath è fornito e il file esiste
     if filepath is not None and filepath.exists():
