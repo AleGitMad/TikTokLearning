@@ -1,10 +1,8 @@
 import random
 import pathlib
 import textgen
-from videogen import create_video, create_video_test, test_mix_parallel, test_mix
+from videogen import create_video
 from tiktokUploadAPI import uploaderCLI
-import time
-
 
 val = random.randint(1, 4)
 
