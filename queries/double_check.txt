@@ -1,0 +1,4 @@
+Considera il seguente testo. Rimuovi SOLO la frase introduttiva (se c'è) che dice qualcosa del tipo "ecco il testo".
+Se non c'è restituisci lo stesso testo dato in input.
+NON AGGIUNGERE NIENT'ALTRO, RESTITUISCI COMUNQUE SEMPRE SOLO IL TESTO DI PARTENZA (eventualmente senza la frase di cui prima).
+Ecco il testo:

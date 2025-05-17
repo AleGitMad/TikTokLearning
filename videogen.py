@@ -1,10 +1,11 @@
 from moviepy.editor import *
 import os
 import random
-import audiogen
+import audiogenAPI as audiogen
 import subgenAPI as subgen
 import concurrent.futures
 from moviepy.config import change_settings
+import time
 
 change_settings({"IMAGEMAGICK_BINARY": r"C:\Users\Alessandro\Projects\DoomLearningPy\ImageMagick\magick.exe"})
 
@@ -13,8 +14,15 @@ def generate_all_audio(segments):
     audio_clips = []
     audio_files = []
 
+    # Select voice randomly and generate audio
+    with open("voices.txt", "r") as file:
+        righe = [line.strip() for line in file if line.strip()]  # Rimuove righe vuote e spazi
+        voce = random.choice(righe)
+
     def worker(segment, index):
-        audio_clip, audio_file = audiogen.generate_audio(segment, index)
+        # Generate audio for each segment
+        audio_clip, audio_file = audiogen.generate_audio(voce, segment, index)
+        print(f"Audio generated for segment {index}: {audio_file}")
         return index, audio_clip, audio_file
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=4) as executor:
@@ -47,7 +55,7 @@ def run_pipeline(input_text):
     final_audio = AudioFileClip(final_audio_file)
 
     # Generate one subtitle file from the full audio
-    print("Start generating subtitles...")
+    print("Generating subtitles...")
     subtitle_file = subgen.generate_subtitles(final_audio_file, "combined.srt")
     print("Subtitles generated.")
 
@@ -55,7 +63,6 @@ def run_pipeline(input_text):
     for _, audio_file in enumerate(audio_files):
         if os.path.exists(audio_file):
             os.remove(audio_file)
-
     return final_audio, final_audio_file, subtitle_file
 
 
@@ -75,17 +82,26 @@ def create_video(input_file, background_video, output_file):
 
     # Esporta il video finale
     bg_clip.write_videofile(output_file, codec='hevc_amf',
-                            # audio=final_audio_file,
+                            audio=final_audio_file,
+                            bitrate='7500k',
+                            audio_bitrate='192k',
                             preset='speed', audio_codec='aac',
                             threads=4, verbose=False,
                             ffmpeg_params=["-vf", "subtitles=combined.srt:force_style='FontName=Verdana-Bold,FontSize=20,MarginV=200'"]
                             )
+    # Chiudi le clip e libera le risorse
+    bg_clip.close()
+    if hasattr(final_audio, 'close'):
+        final_audio.close()
+    if hasattr(final_audio, 'reader') and hasattr(final_audio.reader, 'close_proc'):
+        final_audio.reader.close_proc()
+    time.sleep(1)
 
     # Pulisce i file temporanei
-    if os.path.exists(final_audio_file):
-        os.remove(final_audio_file)
     if os.path.exists(subtitle_file):
         os.remove(subtitle_file)
+    if os.path.exists(final_audio_file):
+        os.remove(final_audio_file)
 
 
 ### BEGIN TEST FUNCTION ###

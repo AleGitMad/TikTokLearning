@@ -31,3 +31,35 @@ def generate_text(client, queryName, promptUser, filepath=None):
 
     print(response.text)
     return response
+
+def generate_hashtags(client, promptUser):
+    with open("queries/argomento.txt", 'r') as file:
+        prompt = file.read()
+    
+    # Append the user prompt to the file content
+    prompt += f"\n{promptUser}"
+    contents = [prompt]
+
+    response = client.models.generate_content(
+        model="gemini-2.0-flash",
+        contents=contents
+    )
+
+    print(response.text)
+    return response
+
+def double_check(client, old_response):
+    with open("queries/double_check.txt", 'r') as file:
+        prompt = file.read()
+    
+    # Append the user prompt to the file content
+    prompt += f"\n{old_response}"
+    contents = [prompt]
+
+    response = client.models.generate_content(
+        model="gemini-2.0-flash",
+        contents=contents
+    )
+
+    print(response.text)
+    return response
