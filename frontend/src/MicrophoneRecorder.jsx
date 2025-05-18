@@ -7,7 +7,20 @@ import React, {
   import './MicrophoneRecorder.css';
   import RingLoader from 'react-spinners/RingLoader';
 
-
+  function useResponsiveCanvas(canvasRef) {
+    useEffect(() => {
+      function resizeCanvas() {
+        if (canvasRef.current) {
+          const parent = canvasRef.current.parentElement;
+          canvasRef.current.width = parent.offsetWidth;
+          canvasRef.current.height = 30; // coerente con il CSS
+        }
+      }
+      resizeCanvas();
+      window.addEventListener('resize', resizeCanvas);
+      return () => window.removeEventListener('resize', resizeCanvas);
+    }, [canvasRef]);
+  }
   
   const MicrophoneRecorder = forwardRef(({ onTranscript, onCancel }, ref) => {
     const [recording, setRecording] = useState(false);
@@ -23,6 +36,8 @@ import React, {
     const analyserRef = useRef(null);
     const dataArrayRef = useRef(null);
     const canvasRef = useRef(null);
+    //useResponsiveCanvas(canvasRef);
+
     const animationIdRef = useRef(null);
     const timerRef = useRef(null);
   
@@ -97,10 +112,10 @@ import React, {
       setLoading(true);       // mostra caricamento
     
       const blob = new Blob(audioChunksRef.current, { type: "audio/webm" });
-      console.log("🎙️ Blob size:", blob.size); // debug
+      console.log("Blob size:", blob.size); // debug
     
       if (blob.size === 0) {
-        console.error("❌ Blob vuoto, registrazione fallita.");
+        console.error("Blob vuoto, registrazione fallita.");
         setLoading(false);
         return;
       }
@@ -111,7 +126,7 @@ import React, {
       try {
         const res = await axios.post("http://localhost:5000/api/transcribe/", formData);
         console.log("🧾 Risposta dal backend:", res.data);
-        onTranscript(res.data.text);  // invia testo al parent
+        onTranscript(res.data.transcript);
         setTranscriptionDone(true);   // segna come completato
       } catch (err) {
         console.error("Errore trascrizione:", err);
@@ -195,7 +210,7 @@ import React, {
             <canvas
               ref={canvasRef}
               height={30}
-              width={500}
+              //width={500}
               className="microphone-canvas"
             />
     

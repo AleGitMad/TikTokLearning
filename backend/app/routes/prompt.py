@@ -8,11 +8,13 @@ from typing import List, Optional
 import uuid
 import subprocess
 import sys
+import re
+
 
 # Carica le variabili d'ambiente
 
 
-DATABASE_URL = "sqlite:///./prompts.db"
+DATABASE_URL = "sqlite:///../data/prompts.db"
 UPLOAD_DIRECTORY = "./uploaded_files"
 os.makedirs(UPLOAD_DIRECTORY, exist_ok=True)
 engine = create_engine(DATABASE_URL, connect_args={"check_same_thread": False})
@@ -31,6 +33,7 @@ def get_db():
 @router.post("/upload/")
 async def upload_prompt_and_files(
     prompt: Optional[str] = Form(None),
+    session_id: str = Form(...),  
     files: Optional[List[UploadFile]] = File(None),
     db: Session = Depends(get_db)
 ):
@@ -39,7 +42,7 @@ async def upload_prompt_and_files(
 
     prompt_record = None
     if prompt:
-        prompt_record = Prompt(prompt=prompt)
+        prompt_record = Prompt(prompt=prompt, session_id=session_id)
         db.add(prompt_record)
         db.commit()
         db.refresh(prompt_record)
@@ -50,7 +53,8 @@ async def upload_prompt_and_files(
     saved_files = []
     if files:
         for file in files:
-            unique_filename = f"{uuid.uuid4().hex}_{file.filename}"
+            safe_session_id = re.sub(r'[^a-zA-Z0-9_\-]', '_', session_id)
+            unique_filename = f"{safe_session_id}_{file.filename}"            
             file_path = os.path.join(UPLOAD_DIRECTORY, unique_filename)
             with open(file_path, "wb") as buffer:
                 shutil.copyfileobj(file.file, buffer)

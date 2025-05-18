@@ -8,6 +8,7 @@ class Prompt(Base):
     __tablename__ = "prompts"
     id = Column(Integer, primary_key=True, index=True)
     prompt = Column(String, nullable=True)
+    session_id = Column(String(128), nullable=False, index=True) 
     files = relationship("UploadedFile", back_populates="prompt")
 
 class UploadedFile(Base):

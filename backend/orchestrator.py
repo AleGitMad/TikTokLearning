@@ -21,7 +21,6 @@ data = res.json()
 
 promptUser = ''
 filepath = None
-#eheheh
 
 # Cerca il primo prompt disponibile (anche senza file)
 for el in reversed(data):
@@ -41,7 +40,7 @@ if promptUser == '':
             break
 
 print(f"Prompt: {promptUser}")
-# print(f"File: {filepath}")
+print(f"File: {filepath}")
 
 response = textgen.generate_text(textgen.client, queryName, promptUser, filepath)
 response_checked = textgen.double_check(textgen.client, response.text)

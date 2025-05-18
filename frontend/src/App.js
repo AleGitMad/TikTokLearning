@@ -4,14 +4,24 @@ import axios from 'axios';
 import { PaperClipIcon, ArrowUpIcon, MicrophoneIcon, DocumentTextIcon } from '@heroicons/react/24/outline';
 import MicrophoneRecorder from './MicrophoneRecorder';
 import ShuttleAnimation from './ShuttleAnimation';
+import LoadingScreen from "./LoadingScreen";
+import { v4 as uuidv4 } from 'uuid';
 
-
+function getSessionId() {
+  let sessionId = localStorage.getItem('session_id');
+  if (!sessionId) {
+    sessionId = uuidv4();
+    localStorage.setItem('session_id', sessionId);
+  }
+  return sessionId;
+}
 
 function App() {
   const [input, setInput] = useState('');
   const [selectedFiles, setSelectedFiles] = useState([]);
   const [showRecorder, setShowRecorder] = useState(false);
   const [showShuttle, setShowShuttle] = useState(false);
+  const [showLoading, setShowLoading] = useState(false);
   const [showFinalMessage, setShowFinalMessage] = useState(false);
 
 
@@ -26,6 +36,7 @@ function App() {
   
     const formData = new FormData();
     if (input) formData.append("prompt", input);
+    formData.append("session_id", getSessionId());
     selectedFiles.forEach(file => {
       formData.append("files", file);
     });
@@ -42,15 +53,15 @@ function App() {
         setShowShuttle(true);
         setTimeout(() => {
           const main = document.querySelector('.main-content');
-          if (main) {
-            main.classList.add('implode');
-          }
+          if (main) main.classList.add('implode');
         }, 90);
+        // Mostra loader dopo la shuttle
+        setTimeout(() => {
+          setShowShuttle(false);
+          setShowLoading(true);   // Attiva la pagina loader
+        }, 3000); // adatta il delay se vuoi dopo l'animazione shuttle
       })
-      .catch(err => {
-        console.error('Errore upload:', err);
-        // Eventuale gestione errore
-      });
+      .catch(err => { /* ... */ });
   };
   
   
@@ -228,18 +239,26 @@ function App() {
         <ShuttleAnimation
           onComplete={() => {
             setShowShuttle(false);
-            setShowFinalMessage(true); // mostra messaggio
+            setShowLoading(true); // mostra messaggio
           }}
         />
       )}
 
+      {showLoading && (
+        <LoadingScreen
+          onComplete={() => {
+            setShowLoading(false);
+            setShowFinalMessage(true); // Al termine del loader, mostra la pagina finale
+          }}
+        />
+      )}
 
       {showFinalMessage && (
         <div className="tiktok-message-wrapper">
           <div className="tiktok-message">
             <p className="message-text">
-              Il tuo video è in fase di caricamento sulla nostra pagina TikTok.<br />
-              Ti avviseremo appena sarà disponibile!
+              Il tuo video è stato caricato sulla nostra pagina TikTok.<br />
+              Dovresti vederlo tra pochi secondi!
             </p>
             <div className="button-row">
               <button className="rounded-button" onClick={() => window.location.reload()}>
