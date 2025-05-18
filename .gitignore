@@ -1,10 +1,7 @@
 .venv/
-old/
-videos/
-output.mp4
+backend/videos/
 ENVIRONMENT.env
-nice done/
 commit_msg.txt
-TiktokAutoUploader/
-output/
+backend/output/
 apt-rite-460111-j7-2488e3beeff8.json
+image.tar
