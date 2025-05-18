@@ -4,7 +4,7 @@ import os
 import re
 from datetime import datetime, timedelta
 
-load_dotenv(dotenv_path='ENVIRONMENT.env')
+load_dotenv(dotenv_path='./../ENVIRONMENT.env')
 aai.settings.api_key=os.getenv('ASSEMBLYAI_API_KEY')
 
 

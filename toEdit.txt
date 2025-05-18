@@ -1,1 +1,3 @@
-* add backend
+* microphone to fix
+* upload loading page
+* db integration
