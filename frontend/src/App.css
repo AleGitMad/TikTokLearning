@@ -1,0 +1,470 @@
+body, html, #root {
+  height: 100%;
+  margin: 0;
+  font-family: sans-serif;
+  background-color: #ffffff;
+}
+
+.app-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.header {
+  padding: 1rem;
+  font-size: 1.5rem;
+  font-weight: 800;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+  text-align: center;
+  color: #3830a3;
+
+}
+
+.main-content {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 2rem;
+}
+
+.input-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 800px;
+}
+
+.prompt-label {
+  font-size: 1.1rem;
+  margin-bottom: 18px;
+  color: #000000;
+  text-align: center;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+  font-weight: 600;
+  line-height: 1.4;
+  
+}
+
+.chat-input-wrapper {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.chat-label {
+  color: #999;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+  font-size: 0.9rem;
+  margin-bottom: 0.3rem;
+}
+
+.chat-input-box {
+  position: relative;
+  padding-top: 2.5rem;
+  background-color: #f0f0f0;
+  border-radius: 20px;
+  padding: 1.1rem;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #ccc;
+  overflow: visible;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2)
+
+}
+
+.chat-textarea {
+  width: 100%;
+  resize: none;
+  overflow: hidden;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+  font-size: 0.8rem;          
+  font-weight: 480;           
+  letter-spacing: 0.2px;       
+  line-height: 1.2;
+
+}
+
+.chat-buttons-dx {
+  position: absolute;
+  right: 1rem;
+  bottom: 1rem;
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.chat-buttons-sx {
+  position: absolute;
+  left: 1rem;
+  bottom: 1rem;
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.icon-button {
+
+  background: none;
+  border: none;
+  font-size: 1.1rem;
+  padding: 0.4rem 0.7rem;
+  border-radius: 50%;
+  cursor: pointer;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.send-button {
+  background-color: #3830a381;
+  border: none;
+  color: white;
+  font-size: 1.1rem;
+  padding: 0.4rem 0.7rem;
+  border-radius: 50%;
+  cursor: pointer;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.send-button:hover {
+  background-color: #3830a3;
+}
+
+
+
+.icon-button {
+  background: none;
+  border: none;
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+
+.circle-button {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background-color: #f0f0f0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transition: background-color 0.2s ease;
+}
+
+.circle-button:hover {
+  background-color: #ddd;
+}
+
+.tooltip-wrapper {
+  position: relative;
+  display: inline-block;
+}
+
+.custom-tooltip {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  z-index: 1000;
+}
+
+.tooltip-wrapper:hover .custom-tooltip {
+  display: flex;
+}
+
+.tooltip-box {
+  background-color: #000;
+  color: #fff;
+  padding: 10px 14px;
+  border-radius: 10px;
+  line-height: 1.4;
+  width: 210px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  text-align: left;
+}
+
+.tooltip-arrow {
+  width: 0;
+  height: 0;
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-top: 6px solid #000;
+}
+
+.tooltip-desc {
+  font-size: 0.7rem;
+  opacity: 0.85;
+  display: block;
+  margin-top: 1px;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+}
+
+.tooltip-title {
+  font-size: 0.8rem;
+  opacity: 0.85;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+}
+
+canvas {
+  display: flex;
+  margin: 0 auto;
+  max-width: 100%;
+
+}
+
+
+.chat-buttons-wrapper {
+  display: flex;
+  padding-right: 4rem; /* spazio per i bottoni */
+  padding-bottom: 4rem;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.recorder-overlay {
+  position: absolute;
+  inset: 0;
+  background-color: #f0f0f0;
+  z-index: 10;
+  border-radius: 20px;
+  display: flex;
+  justify-content: center;
+  align-items: bottom;
+}
+
+
+.file-preview-container {
+  display: flex;
+  margin-bottom: 0.75rem;
+}
+
+.file-preview-wrapper {
+  position: relative;
+  scroll-snap-align: start;
+  flex-shrink: 0;
+  overflow: visible;
+  padding-top: 12px;
+}
+
+.file-preview {
+  margin-top: -12px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  background-color:transparent;
+  color: #444444;
+  border: 1px solid #ccc;
+  border-radius: 0.75rem;
+  padding: 0.5rem 1rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  max-width: 100%;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.file-icon-button {
+  background-color: #e0e7ff;
+  color: #3730a3;
+  border: none;
+  border-radius: 0.5rem;
+  width: 36px;
+  height: 36px;
+  font-size: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem;
+  margin-right: 0.5rem;
+  flex-shrink: 0;
+  box-sizing: border-box; /* garantisce che padding sia incluso nella misura */
+}
+
+
+.file-icon-button:disabled {
+  opacity: 1;
+  cursor: default;
+}
+
+
+
+
+.file-name {
+  font-weight: bold;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 200px; /* modifica se vuoi più spazio */
+}
+
+.file-type {
+  font-size: 0.75rem;
+  opacity: 0.9;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 200px; /* come sopra */
+}
+
+.file-remove-badge {
+  z-index: 10;
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  background-color: #3730a3;
+  color: white;
+  border: none;
+  border-radius: 9999px;
+  width: 15px;
+  height: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+  line-height: 1;
+  padding: 0;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  pointer-events: none; /* evita che sia cliccabile se invisibile */
+}
+
+.file-preview-wrapper:hover .file-remove-badge {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.file-preview-scroll-container {
+  display: flex;
+  gap: 0.75rem;
+  overflow-x: auto;
+  padding-top: 0.4rem;
+  padding-bottom: 0.5rem;
+  margin-bottom: 0.75rem;
+  scroll-snap-type: x mandatory;
+  overflow-y: visible;
+  scrollbar-width: none;         /* Firefox */
+  -ms-overflow-style: none;      /* IE e Edge */
+}
+
+.file-preview-scroll-container::-webkit-scrollbar {
+  display: none;                 /* Chrome, Safari */
+}
+
+
+.implode {
+  animation: implodeAndFade 1s forwards;
+}
+
+@keyframes implodeAndFade {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0);
+    opacity: 0;
+  }
+}
+
+.shuttle-launch {
+  animation: launchUp 2s ease-in-out forwards;
+}
+
+@keyframes launchUp {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-200%);
+    opacity: 0;
+  }
+}
+
+.shuttle-wrapper {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 200px;
+  z-index: 9999;
+  pointer-events: none;
+}
+
+.tiktok-message-wrapper {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: white; /* opzionale */
+  z-index: 9999;
+}
+
+.tiktok-message {
+  animation: fadein 0.6s ease-in;
+  text-align: center;
+  padding: 2rem;
+}
+
+
+.message-text {
+  font-size: 0.85rem;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+  color: #333;
+  margin-bottom: 1.5rem;
+  line-height: 1.5;
+  font-weight: 500;
+}
+
+.button-row {
+  display: flex;
+  justify-content: center;
+  gap: 2rem;
+}
+
+.rounded-button {
+  padding: 0.6rem 1.4rem;
+  border: none;
+  border-radius: 9999px;
+  background-color: #e0e7ff;
+  color: #3830a3;
+  font-size: 0.85rem;
+  font-weight: 500;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+  transition: background-color 0.2s ease;
+}
+
+.rounded-button:hover {
+  background-color: #3830a3;
+  color: white;
+}
+
+@keyframes fadein {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}

@@ -2,7 +2,7 @@ import google.cloud.texttospeech as tts
 from dotenv import load_dotenv
 from moviepy.editor import *
 
-load_dotenv(dotenv_path='ENVIRONMENT.env')
+load_dotenv(dotenv_path='./../ENVIRONMENT.env')
 
 def generate_audio(voice_name: str, segment, index: int):
     language_code = "-".join(voice_name.split("-")[:2])

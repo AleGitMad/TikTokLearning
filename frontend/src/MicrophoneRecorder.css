@@ -1,0 +1,94 @@
+.microphone-container {
+    position: absolute;
+    bottom: 1rem;         /* stessa altezza dei bottoni dx/sx */
+    left: 0;
+    right: 0;
+    height: 40px;         /* altezza fissa per il canvas */
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: #f0f0f0;
+    border-radius: 20px;
+    padding: 0 0rem;
+    z-index: 10;
+  }
+  
+  
+  .microphone-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+    font-size: 0.8rem;          
+    padding-bottom: 0.8rem;
+    width: 100%;
+  }
+  
+  .microphone-button-left {
+    position: absolute;
+    left: 1rem;
+    bottom: 1rem;
+  }
+  
+  .microphone-button-right {
+    position: absolute;
+    right: 1rem;
+    bottom: 1rem;
+  }
+  
+  
+  .microphone-canvas {
+    position: relative;
+    background-color: #f0f0f0;
+    border-radius: 20px;
+    padding: 1.1rem;
+    display: flex;
+    flex-direction: column;
+    background-color: transparent;
+    display: block;
+  }
+  
+  .microphone-timer {
+    position: absolute;
+    right: 98px; /* spazio per non sovrapporsi al ✔️ */
+    bottom: 27.1px;
+    font-size: 0.75rem;
+    color: #333;
+    font-weight: 500;
+  }
+
+  .spinner {
+    width: 20px;
+    height: 20px;
+    border: 3px solid #ccc;
+    border-top: 3px solid #4682B4; /* Colore attivo */
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+  
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  
+  .ios-spinner {
+    width: 16px;
+    height: 16px;
+    border: 2px solid #ccc;
+    border-top-color: #4682B4;
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+  }
+  
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  
+  
+  
+  
+
+  

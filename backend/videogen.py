@@ -15,7 +15,7 @@ def generate_all_audio(segments):
     audio_files = []
 
     # Select voice randomly and generate audio
-    with open("backend/voices.txt", "r") as file:
+    with open("voices.txt", "r") as file:
         righe = [line.strip() for line in file if line.strip()]  # Rimuove righe vuote e spazi
         voce = random.choice(righe)
 

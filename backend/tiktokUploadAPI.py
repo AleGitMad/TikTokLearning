@@ -5,7 +5,7 @@ from tiktok_uploader.Config import Config
 import sys, os
 
 def uploaderCLI(argv=None):
-    _ = Config.load("backend/tiktok_uploader/config.txt")
+    _ = Config.load("tiktok_uploader/config.txt")
     # print(Config.get().cookies_dir)
     parser = argparse.ArgumentParser(description="TikTokAutoUpload CLI, scheduled and immediate uploads")
     subparsers = parser.add_subparsers(dest="subcommand")
