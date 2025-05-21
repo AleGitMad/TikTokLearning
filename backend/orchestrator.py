@@ -42,6 +42,11 @@ if promptUser == '':
 print(f"Prompt: {promptUser}")
 print(f"File: {filepath}")
 
+if textgen.double_check(textgen.client, promptUser).text == "allarme":
+    print("Prompt non valido")
+    exit(1)
+    #TODO: send error to frontend
+
 response = textgen.generate_text(textgen.client, queryName, promptUser, filepath)
 response_checked = textgen.double_check(textgen.client, response.text)
 
@@ -62,4 +67,4 @@ args_base = ["upload", "--user", "mario", "-v", "output.mp4", "-t"]
 # Combinazione
 args_completi = args_base + [hashtags]
 # Upload video to tiktok
-# uploaderCLI(args_completi)
+uploaderCLI(args_completi)

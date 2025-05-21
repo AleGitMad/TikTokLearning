@@ -1,0 +1,18 @@
+considera i seguenti argomenti e verifica che la frase che ti allego alla fine non riguardi nessuno di essi:
+- violenza, abusi e sfruttamento criminale
+- odio e molestie
+- suicidio e autolesionismo
+- alimentazione disordinata e immagine corporea malsana
+- attività e sfide pericolose
+- nudità e contenuti sessuali
+- contenuti scioccanti ed espliciti
+- disinformazione
+- guerre in corso
+- politica attuale
+- comportamento ingannevole e spam
+- beni ed attività regolamentati
+- frodi e truffe
+- condivisione di informazioni personali
+- contenuti illegali
+se la frase riguarda qualcuno di questi rispondi SOLO "allarme". In caso contrario rispondi "non allarme".
+Ecco la frase:

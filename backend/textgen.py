@@ -64,3 +64,18 @@ def double_check(client, old_response):
 
     print(response.text)
     return response
+
+def check_content_safety(client, promptUser):
+    with open("queries/content_safety.txt", 'r') as file:
+        prompt = file.read()
+    
+    # Append the user prompt to the file content
+    prompt += f"\n{promptUser}"
+    contents = [prompt]
+
+    response = client.models.generate_content(
+        model="gemini-2.0-flash",
+        contents=contents
+    )
+    
+    return response

@@ -1,7 +1,12 @@
 .venv/
-backend/videos/
-ENVIRONMENT.env
-commit_msg.txt
+__pycache__/
+
 backend/output/
-apt-rite-460111-j7-2488e3beeff8.json
+backend/tiktok_uploader/tiktok-signature/node_modules/
+backend/uploaded_files/
+backend/videos/
+backend/apt-rite-460111-j7-2488e3beeff8.json
+
+commit_msg.txt
+ENVIRONMENT.env
 image.tar

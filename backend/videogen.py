@@ -81,11 +81,11 @@ def create_video(input_file, background_video, output_file):
     print("Subclip selected.")
 
     # Esporta il video finale
-    bg_clip.write_videofile(output_file, codec='hevc_amf',
+    bg_clip.write_videofile(output_file, codec='libx264',
                             audio=final_audio_file,
                             bitrate='7500k',
                             audio_bitrate='192k',
-                            preset='speed', audio_codec='aac',
+                            preset='ultrafast', audio_codec='aac',
                             threads=4, verbose=False,
                             ffmpeg_params=["-vf", "subtitles=combined.srt:force_style='FontName=Verdana-Bold,FontSize=20,MarginV=200'"]
                             )

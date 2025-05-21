@@ -41,7 +41,8 @@ function App() {
       formData.append("files", file);
     });
   
-    axios.post("http://localhost:5000/api/upload/", formData, {
+    // TODO link url cloud run
+    axios.post("http://128.140.102.77:5000/api/upload/", formData, {
       headers: {
         "Content-Type": "multipart/form-data",
       },
