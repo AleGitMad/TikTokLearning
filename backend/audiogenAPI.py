@@ -4,7 +4,7 @@ from moviepy.editor import *
 
 load_dotenv(dotenv_path='./../ENVIRONMENT.env')
 
-def generate_audio(voice_name: str, segment, index: int):
+def generate_audio(voice_name: str, segment, index: int, session_id):
     language_code = "-".join(voice_name.split("-")[:2])
     text_input = tts.SynthesisInput(text=segment['text'])
     voice_params = tts.VoiceSelectionParams(
@@ -20,7 +20,7 @@ def generate_audio(voice_name: str, segment, index: int):
         audio_config=audio_config,
     )
 
-    audio_file = f'temp_audio_{index}.mp3'
+    audio_file = f'app/data/tmp/{session_id}/temp_audio_{index}.mp3'
     with open(audio_file, "wb") as out:
         out.write(response.audio_content)
 

@@ -79,3 +79,9 @@ def check_content_safety(client, promptUser):
     )
     
     return response
+
+def rimuovi_intestazione(testo: str) -> str:
+    intestazione = "Ecco il tuo testo:"
+    if testo.startswith(intestazione):
+        return testo[len(intestazione):].lstrip('\n').lstrip()
+    return testo

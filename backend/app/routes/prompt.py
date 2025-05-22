@@ -15,7 +15,7 @@ import re
 
 
 DATABASE_URL = "sqlite:///../data/prompts.db"
-UPLOAD_DIRECTORY = "./uploaded_files"
+UPLOAD_DIRECTORY = "app/data/uploaded_files"
 os.makedirs(UPLOAD_DIRECTORY, exist_ok=True)
 engine = create_engine(DATABASE_URL, connect_args={"check_same_thread": False})
 SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False)
@@ -91,6 +91,7 @@ def get_prompts_and_files(db: Session = Depends(get_db)):
         data.append({
             "prompt_id": prompt.id,
             "prompt": prompt.prompt,
+            "session_id": prompt.session_id,
             "files": [
                 {
                     "file_id": f.id,

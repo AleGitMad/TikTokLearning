@@ -4,28 +4,31 @@ import random
 import textgen
 from videogen import create_video
 from tiktokUploadAPI import uploaderCLI
-
 from dotenv import load_dotenv
 import os
+import shutil
+from pathlib import Path
 
 load_dotenv(dotenv_path='./../ENVIRONMENT.env')  
 
 val = random.randint(1, 4)
 
-queryName = f'queries/query1.txt'
-videoName = f'videos/video4.mp4'
+queryName = f'queries/query3.txt'
+videoName = f'videos/video{val}.mp4'
 
-res = requests.get("http://localhost:5000/api/prompts/")
+res = requests.get("http://128.140.102.77:5000/api/prompts/")
 res.raise_for_status()
 data = res.json()
 
 promptUser = ''
 filepath = None
+session_id = None
 
 # Cerca il primo prompt disponibile (anche senza file)
 for el in reversed(data):
     if el["prompt"]:
         promptUser = el["prompt"]
+        session_id = el["session_id"]
         # Se c'è almeno un file associato, usa il primo
         if el["files"]:
             filepath = pathlib.Path("uploaded_files") / el["files"][0]["filename"]
@@ -36,11 +39,18 @@ if promptUser == '':
     for el in reversed(data):
         if el["prompt_id"] is None and el["files"]:
             # Prendi il primo file orfano disponibile
+            session_id = el["session_id"]
             filepath = pathlib.Path("uploaded_files") / el["files"][0]["filename"]
             break
 
 print(f"Prompt: {promptUser}")
+print(f"Session ID: {session_id}")
 print(f"File: {filepath}")
+
+# crea cartella temporanea
+if not os.path.exists(f'/app/data/tmp/{session_id}'):
+    os.makedirs(f'/app/data/tmp/{session_id}')
+    os.makedirs(f'/app/data/output/{session_id}')
 
 if textgen.double_check(textgen.client, promptUser).text == "allarme":
     print("Prompt non valido")
@@ -48,13 +58,16 @@ if textgen.double_check(textgen.client, promptUser).text == "allarme":
     #TODO: send error to frontend
 
 response = textgen.generate_text(textgen.client, queryName, promptUser, filepath)
-response_checked = textgen.double_check(textgen.client, response.text)
+# response_checked = textgen.double_check(textgen.client, response.text)
+response_checked = textgen.rimuovi_intestazione(response.text)
+print(response_checked)
 
 # Generate video
 create_video(
-    input_file=response_checked.text,
+    input_file=response_checked,
     background_video=videoName,
-    output_file='output/output.mp4'
+    output_file=f'/app/data/output/{session_id}/output.mp4',
+    session_id=session_id,
 )
 
 # # Funzione per generare gli hashtag
@@ -63,8 +76,13 @@ hashtags = hash_response.text.strip().replace('\n', ' ')
 hashtags = hashtags + " #easylearning #ripasso #riassunti #fyp #perte"
 
 # Argomenti base
-args_base = ["upload", "--user", "mario", "-v", "output.mp4", "-t"]
+args_base = ["upload", "--user", "mario", "-v", f"/app/data/output/{session_id}/output.mp4", "-t"]
 # Combinazione
 args_completi = args_base + [hashtags]
 # Upload video to tiktok
 uploaderCLI(args_completi)
+
+# Clean up temporary files
+cartella = Path(f'/app/data/tmp/{session_id}')
+if cartella.exists() and cartella.is_dir():
+    shutil.rmtree(cartella)

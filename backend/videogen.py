@@ -4,13 +4,10 @@ import random
 import audiogenAPI as audiogen
 import subgenAPI as subgen
 import concurrent.futures
-# from moviepy.config import change_settings
 import time
 
-# change_settings({"IMAGEMAGICK_BINARY": r"C:\Users\Alessandro\Projects\DoomLearningPy\ImageMagick\magick.exe"})
-
 ### BEGIN UTILITY FUNCTIONS ###
-def generate_all_audio(segments):
+def generate_all_audio(segments, session_id):
     audio_clips = []
     audio_files = []
 
@@ -21,7 +18,7 @@ def generate_all_audio(segments):
 
     def worker(segment, index):
         # Generate audio for each segment
-        audio_clip, audio_file = audiogen.generate_audio(voce, segment, index)
+        audio_clip, audio_file = audiogen.generate_audio(voce, segment, index, session_id)
         print(f"Audio generated for segment {index}: {audio_file}")
         return index, audio_clip, audio_file
 
@@ -39,15 +36,15 @@ def generate_all_audio(segments):
     return [clip for _, clip in audio_clips], [file for _, file in audio_files]
 
 
-def run_pipeline(input_text):
+def run_pipeline(input_text, session_id):
     segments = [{'text': r.strip()} for r in input_text.strip().split('\n') if r.strip()]
 
     print("Starting audio generation...")
-    audio_clips, audio_files = generate_all_audio(segments)
+    audio_clips, audio_files = generate_all_audio(segments, session_id)
 
     # Concatenate all audio clips
     final_audio = concatenate_audioclips(audio_clips)
-    final_audio_file = "temp_combined_audio.mp3"
+    final_audio_file = f"/app/data/tmp/{session_id}/temp_combined_audio.mp3"
     final_audio.write_audiofile(final_audio_file)
 
     # Re-load the final audio file to clean temp files
@@ -56,7 +53,7 @@ def run_pipeline(input_text):
 
     # Generate one subtitle file from the full audio
     print("Generating subtitles...")
-    subtitle_file = subgen.generate_subtitles(final_audio_file, "combined.srt")
+    subtitle_file = subgen.generate_subtitles(final_audio_file, f"/app/data/tmp/{session_id}/combined.srt")
     print("Subtitles generated.")
 
     # Clean up temporary files
@@ -67,9 +64,10 @@ def run_pipeline(input_text):
 
 
 ### BEGIN API FUNCTION ###
-def create_video(input_file, background_video, output_file):
+def create_video(input_file, background_video, output_file, session_id):
     # Generate audio and subs
-    final_audio, final_audio_file, subtitle_file = run_pipeline(input_file)
+    final_audio, final_audio_file, subtitle_file = run_pipeline(input_file, session_id)
+    subtitle_path = os.path.abspath(subtitle_file)
 
     print("Selecting subclip...")
     # Choose a random segment from background video
@@ -87,7 +85,7 @@ def create_video(input_file, background_video, output_file):
                             audio_bitrate='192k',
                             preset='ultrafast', audio_codec='aac',
                             threads=4, verbose=False,
-                            ffmpeg_params=["-vf", "subtitles=combined.srt:force_style='FontName=Verdana-Bold,FontSize=20,MarginV=200'"]
+                            ffmpeg_params=["-vf", f"subtitles={subtitle_path}:force_style='FontName=Verdana-Bold,FontSize=20,MarginV=200'"]
                             )
     # Chiudi le clip e libera le risorse
     bg_clip.close()
