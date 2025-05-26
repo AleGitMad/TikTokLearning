@@ -7,10 +7,32 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background-color: #f0f0f0;
-    border-radius: 20px;
+    background-color: transparent;
+    border-radius: 26px;
     padding: 0 0rem;
     z-index: 10;
+    max-width: 95vw;        /* Non supera quasi mai il bordo */
+    width: 100%;            /* Adatta al contenitore */
+    box-sizing: border-box; /* Evita overflow da padding */
+    margin: 0 auto;         /* Centra su schermi larghi */
+    min-width: 0;           /* Previene overflow su flex */
+  }
+
+  @media (max-width: 600px) {
+    .microphone-container {
+      max-width: 98vw;      /* Su mobile, ancora più stretto */
+      padding-left: 0.5rem;
+      padding-right: 0.5rem;
+      border-radius: 26px;
+    }
+    .microphone-content {
+      padding-bottom: 0.5rem;
+      font-size: 0.7rem;
+    }
+    .microphone-canvas {
+      min-width: 0;
+      width: 100% !important;
+    }
   }
   
   
@@ -39,13 +61,20 @@
   
   .microphone-canvas {
     position: relative;
-    background-color: #f0f0f0;
-    border-radius: 20px;
+    border-radius: 26px;
     padding: 1.1rem;
     display: flex;
     flex-direction: column;
     background-color: transparent;
     display: block;
+  }
+
+  @media (max-width: 600px) {
+    .microphone-canvas {
+      width: 40%;   /* Su mobile: waveform più stretta */
+      min-width: 60px;
+      max-width: 190px; /* Limita ulteriormente se necessario */
+    }
   }
   
   .microphone-timer {
@@ -56,6 +85,13 @@
     color: #333;
     font-weight: 500;
   }
+
+  @media (max-width: 600px) {
+    .microphone-timer {
+      display: none;
+    }
+  }
+  
 
   .spinner {
     width: 20px;

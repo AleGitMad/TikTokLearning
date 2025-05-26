@@ -102,10 +102,11 @@ import React, {
     };
     
   
-    const cancelRecording = () => {
-      stopRecording();
+    const cancelRecording = async () => {
+      await stopRecording(); // aspetta che il MediaRecorder sia effettivamente fermato
       audioChunksRef.current = [];
     };
+    
   
     const confirmRecording = async () => {
       await stopRecording();  // aspetta che il recorder sia fermo
@@ -124,7 +125,7 @@ import React, {
       formData.append("file", blob, "recording.webm");
     
       try {
-        const res = await axios.post("http://localhost:5000/api/transcribe/", formData);
+        const res = await axios.post("http://128.140.102.77:5000/api/transcribe/", formData);
         console.log("🧾 Risposta dal backend:", res.data);
         onTranscript(res.data.transcript);
         setTranscriptionDone(true);   // segna come completato
@@ -195,8 +196,8 @@ import React, {
             {/* ❌ Pulsante X sempre visibile durante recording */}
             {(recording || loading) && (
               <button
-                onClick={() => {
-                  cancelRecording();
+              onClick={async () => {
+                  await cancelRecording();
                   onTranscript("");
                   onCancel();
                 }}

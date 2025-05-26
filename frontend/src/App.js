@@ -5,52 +5,54 @@ import { PaperClipIcon, ArrowUpIcon, MicrophoneIcon, DocumentTextIcon } from '@h
 import MicrophoneRecorder from './MicrophoneRecorder';
 import ShuttleAnimation from './ShuttleAnimation';
 import LoadingScreen from "./LoadingScreen";
+import SmartTooltip from './SmartTooltip';
 import { v4 as uuidv4 } from 'uuid';
 
-function getSessionId() {
-  let sessionId = localStorage.getItem('session_id');
-  if (!sessionId) {
-    sessionId = uuidv4();
-    localStorage.setItem('session_id', sessionId);
-  }
-  return sessionId;
+function generateSessionId() {
+  return uuidv4();
 }
 
 function App() {
+  // Stato locale per il session_id. Si rigenera SOLO quando richiesto
+  const [sessionId, setSessionId] = useState(generateSessionId());
+
+  const MAX_FILE_SIZE_MB = 15;
+  const MAX_FILE_SIZE = MAX_FILE_SIZE_MB * 1024 * 1024;
+
   const [input, setInput] = useState('');
-  const [selectedFiles, setSelectedFiles] = useState([]);
+  const [selectedFile, setSelectedFile] = useState(null);
   const [showRecorder, setShowRecorder] = useState(false);
   const [showShuttle, setShowShuttle] = useState(false);
   const [showLoading, setShowLoading] = useState(false);
   const [showFinalMessage, setShowFinalMessage] = useState(false);
+  const [toastMessage, setToastMessage] = useState('');
+
 
 
   const fileInputRef = useRef(null);
   const recorderRef = useRef(null);
 
   const handleSend = () => {
-    if (!input && selectedFiles.length === 0) {
+    if (!input && !selectedFile) {
       // Eventuale feedback: nessun dato da inviare
       return;
     }
   
     const formData = new FormData();
     if (input) formData.append("prompt", input);
-    formData.append("session_id", getSessionId());
-    selectedFiles.forEach(file => {
-      formData.append("files", file);
-    });
+    formData.append("session_id", sessionId);
+    if (selectedFile) {
+      formData.append("file", selectedFile);
+    }
   
-    // TODO link url cloud run
     axios.post("http://128.140.102.77:5000/api/upload/", formData, {
       headers: {
         "Content-Type": "multipart/form-data",
       },
     })
       .then(res => {
-        console.log('Upload riuscito:', res.data);
         setInput('');
-        setSelectedFiles([]);
+        setSelectedFile(null);
         setShowShuttle(true);
         setTimeout(() => {
           const main = document.querySelector('.main-content');
@@ -65,6 +67,10 @@ function App() {
       .catch(err => { /* ... */ });
   };
   
+  const showToast = (msg) => {
+    setToastMessage(msg);
+    setTimeout(() => setToastMessage(''), 4000); // 4 secondi, modificabile
+  };
   
 
   // const handleFileChange = (e) => {
@@ -86,11 +92,26 @@ function App() {
   // };
 
   const handleFileChange = (e) => {
-    const files = Array.from(e.target.files);
-    setSelectedFiles((prev) => [...prev, ...files]);
+    const file = e.target.files[0];
+    if (!file) return;
+  
+    // Solo PDF
+    if (file.type !== "application/pdf") {
+      setSelectedFile(null);
+      showToast("Sono ammessi solo file PDF.");
+      return;
+    }
+  
+    // Limite dimensione
+    if (file.size > MAX_FILE_SIZE) {
+      setSelectedFile(null);
+      showToast("Il file supera il limite di 15 MB.");
+      return;
+    }
+  
+    setSelectedFile(file);
   };
-  
-  
+
   const handleAttachClick = () => {
     fileInputRef.current.click();
   };
@@ -102,10 +123,55 @@ function App() {
     }, 0);
   };
 
+  const handleNewPrompt = () => {
+    setSessionId(generateSessionId());
+    setInput('');
+    setSelectedFile(null);
+    setShowFinalMessage(false);
+    setShowLoading(false);
+    setShowShuttle(false);
+    // Qui puoi anche resettare altri stati se necessario
+  };
+
   return (
     <div className="app-container">
-      <header className="header">doomlearning</header>
+      <header className="header">easyLearning</header>
+      {toastMessage && (
+        <div className="custom-toast">{toastMessage}</div>
+      )}
 
+      {showShuttle ? (
+        <ShuttleAnimation
+          onComplete={() => {
+            setShowShuttle(false);
+            setShowLoading(true); // mostra messaggio
+          }}
+        />
+      ) : showLoading ? (
+          <LoadingScreen
+            onComplete={() => {
+              setShowLoading(false);
+              setShowFinalMessage(true); // Al termine del loader, mostra la pagina finale
+            }}
+          />
+      ) : showFinalMessage ? (
+        <div className="tiktok-message-wrapper">
+          <div className="tiktok-message">
+            <p className="message-text">
+              Il tuo video è stato caricato sulla nostra pagina TikTok.<br />
+              Dovresti vederlo tra pochi secondi, mentre aspetti scopri anche gli altri contenuti pubblicati!
+            </p>
+            <div className="button-row">
+              <button className="rounded-button" onClick={handleNewPrompt}>
+                Nuovo prompt
+              </button>
+              {/* <a className="rounded-button" href="https://tuo-link-app.it" target="_blank" rel="noopener noreferrer">
+                Scarica l'app
+              </a> */}
+            </div>
+          </div>
+        </div>
+      ) : (
       <main className="main-content">
         <div className="input-area">
           <div className="prompt-label">Cosa studiamo oggi?</div>
@@ -116,39 +182,30 @@ function App() {
               ref={fileInputRef}
               style={{ display: 'none' }}
               onChange={handleFileChange}
-              multiple
+              accept="application/pdf"
             />
 
             <div className="chat-input-box" style={{ position: 'relative' }}>
-            {selectedFiles.length > 0 && (
+            {selectedFile && (
               <div className="file-preview-scroll-container">
-                {selectedFiles.map((file, index) => (
-                  <div key={index} className="file-preview-wrapper">
-                    <div className="file-preview">
-                      <button className="file-icon-button" disabled>
-                        <DocumentTextIcon className="w-5 h-5" />
-                      </button>
-                      <div className="file-info">
-                        <div className="file-name">{file.name}</div>
-                        <div className="file-type">{file.type}</div>
-                      </div>
-                    </div>
-
-                    <button
-                      className="file-remove-badge"
-                      onClick={() =>
-                        setSelectedFiles((prev) => prev.filter((_, i) => i !== index))
-                      }
-                    >
-                      ×
+                <div className="file-preview-wrapper">
+                  <div className="file-preview">
+                    <button className="file-icon-button" disabled>
+                      <DocumentTextIcon className="w-5 h-5" />
                     </button>
+                    <div className="file-info">            
+                      <div className="file-name">{selectedFile.name}</div>
+                      <div className="file-type">{selectedFile.type}</div>
+                    </div>
                   </div>
 
-              
-
-                    
-             
-                ))}
+                  <button
+                    className="file-remove-badge"
+                        onClick={() => setSelectedFile(null)}
+                  >
+                    ×
+                  </button>
+                </div>              
               </div>
             )}
 
@@ -159,12 +216,15 @@ function App() {
                 rows={1}
                 placeholder="Inserisci il tuo prompt"
                 value={input}
-                onChange={(e) => setInput(e.target.value)}
+                maxLength={200} // Limite nativo HTML
+                onChange={(e) => setInput(e.target.value.slice(0, 200))}
                 onInput={(e) => {
                   e.target.style.height = 'auto';
                   e.target.style.height = `${e.target.scrollHeight}px`;
                 }}
               />
+              {/* <div className="char-counter">{input.length}/200</div> */}
+
 
               {/* ✅ OVERLAY SOLO SUI BOTTONI */}
               <div
@@ -194,7 +254,7 @@ function App() {
                     <div className="custom-tooltip">
                       <div className="tooltip-box">
                         <strong className="tooltip-title">Text extraction only.</strong><br />
-                        <span className="tooltip-desc">Upload docs or images (Max 50, 100MB each)</span>
+                        <span className="tooltip-desc">È possibile inviare un file PDF di dimensione massima pari a 15 MB.</span>
                       </div>
                       <div className="tooltip-arrow"></div>
                     </div>
@@ -210,7 +270,7 @@ function App() {
                     <div className="custom-tooltip">
                       <div className="tooltip-box">
                         <strong className="tooltip-title">Speak now.</strong><br />
-                        <span className="tooltip-desc">Use your voice to enter text</span>
+                        <span className="tooltip-desc">Utilizza la tua voce per inserire il testo.</span>
                       </div>
                       <div className="tooltip-arrow"></div>
                     </div>
@@ -219,8 +279,8 @@ function App() {
                     className="send-button"
                     onClick={handleSend}
                     title="Invia"
-                    disabled={input.trim() === '' && selectedFiles.length === 0}
-                  >
+                    disabled={input.trim() === ''}
+                    >
                     <ArrowUpIcon className="w-5 h-5" />
                   </button>
 
@@ -236,41 +296,41 @@ function App() {
         </div>
 
       </main>
-      {showShuttle && (
-        <ShuttleAnimation
-          onComplete={() => {
-            setShowShuttle(false);
-            setShowLoading(true); // mostra messaggio
-          }}
-        />
-      )}
+      // {showShuttle && (
+      //   <ShuttleAnimation
+      //     onComplete={() => {
+      //       setShowShuttle(false);
+      //       setShowLoading(true); // mostra messaggio
+      //     }}
+      //   />
+      // )}
 
-      {showLoading && (
-        <LoadingScreen
-          onComplete={() => {
-            setShowLoading(false);
-            setShowFinalMessage(true); // Al termine del loader, mostra la pagina finale
-          }}
-        />
-      )}
+      // {showLoading && (
+      //   <LoadingScreen
+      //     onComplete={() => {
+      //       setShowLoading(false);
+      //       setShowFinalMessage(true); // Al termine del loader, mostra la pagina finale
+      //     }}
+      //   />
+      // )}
 
-      {showFinalMessage && (
-        <div className="tiktok-message-wrapper">
-          <div className="tiktok-message">
-            <p className="message-text">
-              Il tuo video è stato caricato sulla nostra pagina TikTok.<br />
-              Dovresti vederlo tra pochi secondi!
-            </p>
-            <div className="button-row">
-              <button className="rounded-button" onClick={() => window.location.reload()}>
-                Nuovo prompt
-              </button>
-              <a className="rounded-button" href="https://tuo-link-app.it" target="_blank" rel="noopener noreferrer">
-                Scarica l'app
-              </a>
-            </div>
-          </div>
-        </div>
+      // {showFinalMessage && (
+      //   <div className="tiktok-message-wrapper">
+      //     <div className="tiktok-message">
+      //       <p className="message-text">
+      //         Il tuo video è stato caricato sulla nostra pagina TikTok.<br />
+      //         Dovresti vederlo tra pochi secondi!
+      //       </p>
+      //       <div className="button-row">
+      //         <button className="rounded-button" onClick={handleNewPrompt}>
+      //           Nuovo prompt
+      //         </button>
+      //         <a className="rounded-button" href="https://tuo-link-app.it" target="_blank" rel="noopener noreferrer">
+      //           Scarica l'app
+      //         </a>
+      //       </div>
+      //     </div>
+      //   </div>
       )}
 
 

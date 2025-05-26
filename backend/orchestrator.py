@@ -8,6 +8,7 @@ from dotenv import load_dotenv
 import os
 import shutil
 from pathlib import Path
+# from progress_utils import update_progress
 
 load_dotenv(dotenv_path='./../ENVIRONMENT.env')  
 
@@ -24,65 +25,60 @@ promptUser = ''
 filepath = None
 session_id = None
 
-# Cerca il primo prompt disponibile (anche senza file)
+# Cerca l'ultimo prompt disponibile (dal più recente), anche senza file
 for el in reversed(data):
     if el["prompt"]:
         promptUser = el["prompt"]
         session_id = el["session_id"]
-        # Se c'è almeno un file associato, usa il primo
-        if el["files"]:
-            filepath = pathlib.Path("uploaded_files") / el["files"][0]["filename"]
+        # Se c'è un file associato, prendi direttamente il file (che ora è singolo)
+        if el.get("file"):  # supponendo che il backend restituisca 'file', non più 'files'
+            filepath = pathlib.Path("uploaded_files") / el["file"]
+        elif el.get("files"):  # per retrocompatibilità se la risposta non è stata aggiornata
+            if el["files"]:
+                filepath = pathlib.Path("uploaded_files") / el["files"][0]["filename"]
         break
-
-# Se nessun prompt, cerca almeno un file orfano
-if promptUser == '':
-    for el in reversed(data):
-        if el["prompt_id"] is None and el["files"]:
-            # Prendi il primo file orfano disponibile
-            session_id = el["session_id"]
-            filepath = pathlib.Path("uploaded_files") / el["files"][0]["filename"]
-            break
 
 print(f"Prompt: {promptUser}")
 print(f"Session ID: {session_id}")
 print(f"File: {filepath}")
 
-# crea cartella temporanea
-if not os.path.exists(f'/app/data/tmp/{session_id}'):
-    os.makedirs(f'/app/data/tmp/{session_id}')
-    os.makedirs(f'/app/data/output/{session_id}')
+# # crea cartella temporanea
+# if not os.path.exists(f'/app/data/tmp/{session_id}'):
+#     os.makedirs(f'/app/data/tmp/{session_id}')
+#     os.makedirs(f'/app/data/output/{session_id}')
 
-if textgen.double_check(textgen.client, promptUser).text == "allarme":
-    print("Prompt non valido")
-    exit(1)
-    #TODO: send error to frontend
+# if textgen.double_check(textgen.client, promptUser).text == "allarme":
+#     print("Prompt non valido")
+#     exit(1)
+#     #TODO: send error to frontend
 
-response = textgen.generate_text(textgen.client, queryName, promptUser, filepath)
-# response_checked = textgen.double_check(textgen.client, response.text)
-response_checked = textgen.rimuovi_intestazione(response.text)
-print(response_checked)
+# response = textgen.generate_text(textgen.client, queryName, promptUser, filepath)
+# # response_checked = textgen.double_check(textgen.client, response.text)
+# response_checked = textgen.rimuovi_intestazione(response.text)
+# print(response_checked)
 
-# Generate video
-create_video(
-    input_file=response_checked,
-    background_video=videoName,
-    output_file=f'/app/data/output/{session_id}/output.mp4',
-    session_id=session_id,
-)
+# # Generate video
+# create_video(
+#     input_file=response_checked,
+#     background_video=videoName,
+#     output_file=f'/app/data/output/{session_id}/output.mp4',
+#     session_id=session_id,
+# )
 
-# # Funzione per generare gli hashtag
-hash_response = textgen.generate_hashtags(textgen.client, promptUser)
-hashtags = hash_response.text.strip().replace('\n', ' ')
-hashtags = hashtags + " #easylearning #ripasso #riassunti #fyp #perte"
+# # # Funzione per generare gli hashtag
+# hash_response = textgen.generate_hashtags(textgen.client, promptUser)
+# hashtags = hash_response.text.strip().replace('\n', ' ')
+# hashtags = hashtags + " #easylearning #ripasso #riassunti #fyp #perte"
 
-# Argomenti base
-args_base = ["upload", "--user", "mario", "-v", f"/app/data/output/{session_id}/output.mp4", "-t"]
-# Combinazione
-args_completi = args_base + [hashtags]
-# Upload video to tiktok
-uploaderCLI(args_completi)
+# # Argomenti base
+# args_base = ["upload", "--user", "mario", "-v", f"/app/data/output/{session_id}/output.mp4", "-t"]
+# # Combinazione
+# args_completi = args_base + [hashtags]
+# # Upload video to tiktok
+# uploaderCLI(args_completi)
+# # update_progress(session_id, 80, 4)
 
-# Clean up temporary files
-cartella = Path(f'/app/data/tmp/{session_id}')
-if cartella.exists() and cartella.is_dir():
-    shutil.rmtree(cartella)
+# # Clean up temporary files
+# cartella = Path(f'/app/data/tmp/{session_id}')
+# if cartella.exists() and cartella.is_dir():
+#     shutil.rmtree(cartella)

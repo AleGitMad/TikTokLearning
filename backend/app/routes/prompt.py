@@ -15,7 +15,7 @@ import re
 
 
 DATABASE_URL = "sqlite:///../data/prompts.db"
-UPLOAD_DIRECTORY = "app/data/uploaded_files"
+UPLOAD_DIRECTORY = "/app/data/uploaded_files"
 os.makedirs(UPLOAD_DIRECTORY, exist_ok=True)
 engine = create_engine(DATABASE_URL, connect_args={"check_same_thread": False})
 SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False)
@@ -30,86 +30,77 @@ def get_db():
     finally:
         db.close()
 
-@router.post("/upload/")
-async def upload_prompt_and_files(
+@router.post(
+    "/upload/",
+    summary="Carica un prompt e un file PDF",
+    description="Consente di caricare un prompt obbligatorio e, opzionalmente, un file PDF associato a una specifica sessione. Non è possibile caricare file senza prompt. Ogni sessione può avere un solo prompt e un solo file PDF associato."
+)
+async def upload_prompt_and_file(
     prompt: Optional[str] = Form(None),
-    session_id: str = Form(...),  
-    files: Optional[List[UploadFile]] = File(None),
+    session_id: str = Form(...),
+    file: Optional[UploadFile] = File(None),
     db: Session = Depends(get_db)
 ):
-    if not prompt and not files:
-        raise HTTPException(status_code=400, detail="Devi inviare almeno un prompt o un file.")
+    # Non accettare file senza prompt
+    if not prompt:
+        raise HTTPException(status_code=400, detail="Il prompt è obbligatorio.")
 
-    prompt_record = None
-    if prompt:
-        prompt_record = Prompt(prompt=prompt, session_id=session_id)
-        db.add(prompt_record)
-        db.commit()
-        db.refresh(prompt_record)
-        prompt_id = prompt_record.id
-    else:
-        prompt_id = None
+    # Controlla se già esiste un prompt per la sessione (1:1)
+    existing_prompt = db.query(Prompt).filter(Prompt.session_id == session_id).first()
+    if existing_prompt:
+        raise HTTPException(status_code=400, detail="Esiste già un prompt per questa sessione.")
 
-    saved_files = []
-    if files:
-        for file in files:
-            safe_session_id = re.sub(r'[^a-zA-Z0-9_\-]', '_', session_id)
-            unique_filename = f"{safe_session_id}_{file.filename}"            
-            file_path = os.path.join(UPLOAD_DIRECTORY, unique_filename)
-            with open(file_path, "wb") as buffer:
-                shutil.copyfileobj(file.file, buffer)
-            uploaded_file = UploadedFile(filename=unique_filename, prompt_id=prompt_id)
-            db.add(uploaded_file)
-            saved_files.append(unique_filename)
+    # Se ci sono file, verifica che sia solo uno e che sia PDF
+    if file:
+        if not file.filename.lower().endswith('.pdf'):
+            raise HTTPException(status_code=400, detail="È possibile caricare solo file PDF.")
+
+
+    # Registra il prompt
+    prompt_record = Prompt(prompt=prompt, session_id=session_id)
+    db.add(prompt_record)
+    db.commit()
+    db.refresh(prompt_record)
+    prompt_id = prompt_record.id
+
+    saved_file = None
+    if file:
+        safe_session_id = re.sub(r'[^a-zA-Z0-9_\-]', '_', session_id)
+        unique_filename = f"{safe_session_id}_{file.filename}"
+        file_path = os.path.join(UPLOAD_DIRECTORY, unique_filename)
+        with open(file_path, "wb") as buffer:
+            shutil.copyfileobj(file.file, buffer)
+        uploaded_file = UploadedFile(filename=unique_filename, prompt_id=prompt_id)
+        db.add(uploaded_file)
+        saved_file = unique_filename
         db.commit()
 
     script_path = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', 'orchestrator.py'))
     try:
-        # subprocess.Popen(
-        #     ["python", script_path],
-        #     stdout=subprocess.DEVNULL,
-        #     stderr=subprocess.DEVNULL
-        # )
-        subprocess.Popen(
-            [sys.executable, script_path]
-        )
-
+        subprocess.Popen([sys.executable, script_path])
     except Exception as e:
         print(f"Errore avvio orchestrator: {e}")
 
     return {
         "message": "Dati ricevuti correttamente. L'elaborazione è stata avviata.",
         "prompt_id": prompt_id,
-        "files": saved_files
+        "session_id": session_id,
+        "file": saved_file
     }
 
-@router.get("/prompts/", summary="Restituisce tutti i prompt e i file associati")
+@router.get("/prompts/", summary="Restituisce tutti i prompt e il file associato")
 def get_prompts_and_files(db: Session = Depends(get_db)):
     prompts = db.query(Prompt).all()
     data = []
     for prompt in prompts:
+        if prompt.file:
+            file_info = prompt.file.filename
+        else:
+            file_info = None
         data.append({
             "prompt_id": prompt.id,
             "prompt": prompt.prompt,
             "session_id": prompt.session_id,
-            "files": [
-                {
-                    "file_id": f.id,
-                    "filename": f.filename
-                } for f in prompt.files
-            ]
-        })
-    # (Opzionale) aggiungi anche file senza prompt
-    orphans = db.query(UploadedFile).filter(UploadedFile.prompt_id == None).all()
-    if orphans:
-        data.append({
-            "prompt_id": None,
-            "prompt": None,
-            "files": [
-                {
-                    "file_id": f.id,
-                    "filename": f.filename
-                } for f in orphans
-            ]
+            "file": file_info
         })
     return data

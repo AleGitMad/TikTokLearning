@@ -5,6 +5,7 @@ import audiogenAPI as audiogen
 import subgenAPI as subgen
 import concurrent.futures
 import time
+from progress_utils import update_progress
 
 ### BEGIN UTILITY FUNCTIONS ###
 def generate_all_audio(segments, session_id):
@@ -46,6 +47,7 @@ def run_pipeline(input_text, session_id):
     final_audio = concatenate_audioclips(audio_clips)
     final_audio_file = f"/app/data/tmp/{session_id}/temp_combined_audio.mp3"
     final_audio.write_audiofile(final_audio_file)
+    # update_progress(session_id, 20, 1)
 
     # Re-load the final audio file to clean temp files
     from moviepy.editor import AudioFileClip
@@ -55,6 +57,7 @@ def run_pipeline(input_text, session_id):
     print("Generating subtitles...")
     subtitle_file = subgen.generate_subtitles(final_audio_file, f"/app/data/tmp/{session_id}/combined.srt")
     print("Subtitles generated.")
+    # update_progress(session_id, 40, 2)
 
     # Clean up temporary files
     for _, audio_file in enumerate(audio_files):
@@ -94,6 +97,7 @@ def create_video(input_file, background_video, output_file, session_id):
     if hasattr(final_audio, 'reader') and hasattr(final_audio.reader, 'close_proc'):
         final_audio.reader.close_proc()
     time.sleep(1)
+    # update_progress(session_id, 60, 3)
 
     # Pulisce i file temporanei
     if os.path.exists(subtitle_file):

@@ -1,5 +1,6 @@
 .venv/
 __pycache__/
+*.pyc
 
 backend/tiktok_uploader/tiktok-signature/node_modules/
 backend/videos/

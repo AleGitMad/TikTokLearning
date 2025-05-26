@@ -11,6 +11,7 @@ const ShuttleAnimation = ({ onComplete }) => {
       autoplay: true,
       loop: false, // niente loop
       canvas: canvasRef.current,
+      //src: 'https://lottie.host/74638a72-9758-4c20-9d75-638206cfcb23/E1ZRtamUKe.lottie',
       src: 'https://lottie.host/a3683617-d660-4851-b5e0-0dd998608961/9xVklVwskB.lottie',
     });
 
