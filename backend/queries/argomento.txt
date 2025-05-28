@@ -1,3 +1,3 @@
 Considera la frase allegata. A partire da quella ricava uno o più hashtag che ne descrivono il contenuto.
-Ad esempio se la frase è: "spiegami la rivoluzione francese e i suoi principali personaggi" dovrai restituire SOLO E SOLTANTO il seguente testo: #rivoluzionefrancese
+Ad esempio se la frase è: "spiegami il campo elettrico e il campo magnetico" dovrai restituire SOLO E SOLTANTO il seguente testo: #campoelettrico #campomagnetico
 Considera quindi la frase: 

@@ -20,7 +20,7 @@ def generate_audio(voice_name: str, segment, index: int, session_id):
         audio_config=audio_config,
     )
 
-    audio_file = f'app/data/tmp/{session_id}/temp_audio_{index}.mp3'
+    audio_file = f'/app/data/tmp/{session_id}/temp_audio_{index}.mp3'
     with open(audio_file, "wb") as out:
         out.write(response.audio_content)
 

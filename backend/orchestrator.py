@@ -12,12 +12,12 @@ from pathlib import Path
 
 load_dotenv(dotenv_path='./../ENVIRONMENT.env')  
 
-val = random.randint(1, 4)
+val = random.randint(1, 7)
 
 queryName = f'queries/query3.txt'
 videoName = f'videos/video{val}.mp4'
 
-res = requests.get("http://128.140.102.77:5000/api/prompts/")
+res = requests.get(f"http://128.140.102.77:5000/api/prompts/")
 res.raise_for_status()
 data = res.json()
 
@@ -42,43 +42,43 @@ print(f"Prompt: {promptUser}")
 print(f"Session ID: {session_id}")
 print(f"File: {filepath}")
 
-# # crea cartella temporanea
-# if not os.path.exists(f'/app/data/tmp/{session_id}'):
-#     os.makedirs(f'/app/data/tmp/{session_id}')
-#     os.makedirs(f'/app/data/output/{session_id}')
+# crea cartella temporanea
+if not os.path.exists(f'/app/data/tmp/{session_id}'):
+    os.makedirs(f'/app/data/tmp/{session_id}')
+    os.makedirs(f'/app/data/output/{session_id}')
 
-# if textgen.double_check(textgen.client, promptUser).text == "allarme":
-#     print("Prompt non valido")
-#     exit(1)
-#     #TODO: send error to frontend
+if textgen.double_check(textgen.client, promptUser).text == "allarme":
+    print("Prompt non valido")
+    exit(1)
+    #TODO: send error to frontend
 
-# response = textgen.generate_text(textgen.client, queryName, promptUser, filepath)
-# # response_checked = textgen.double_check(textgen.client, response.text)
-# response_checked = textgen.rimuovi_intestazione(response.text)
-# print(response_checked)
+response = textgen.generate_text(textgen.client, queryName, promptUser, filepath)
+# response_checked = textgen.double_check(textgen.client, response.text)
+response_checked = textgen.rimuovi_intestazione(response.text)
+print(response_checked)
 
-# # Generate video
-# create_video(
-#     input_file=response_checked,
-#     background_video=videoName,
-#     output_file=f'/app/data/output/{session_id}/output.mp4',
-#     session_id=session_id,
-# )
+# Generate video
+create_video(
+    input_file=response_checked,
+    background_video=videoName,
+    output_file=f'/app/data/output/{session_id}/output.mp4',
+    session_id=session_id,
+)
 
-# # # Funzione per generare gli hashtag
-# hash_response = textgen.generate_hashtags(textgen.client, promptUser)
-# hashtags = hash_response.text.strip().replace('\n', ' ')
-# hashtags = hashtags + " #easylearning #ripasso #riassunti #fyp #perte"
+# # Funzione per generare gli hashtag
+hash_response = textgen.generate_hashtags(textgen.client, promptUser)
+hashtags = hash_response.text.strip().replace('\n', ' ')
+hashtags = hashtags + " #easylearning #ripasso #riassunti #fyp #perte"
 
-# # Argomenti base
-# args_base = ["upload", "--user", "mario", "-v", f"/app/data/output/{session_id}/output.mp4", "-t"]
-# # Combinazione
-# args_completi = args_base + [hashtags]
-# # Upload video to tiktok
-# uploaderCLI(args_completi)
-# # update_progress(session_id, 80, 4)
+# Argomenti base
+args_base = ["upload", "--user", "mario", "-v", f"/app/data/output/{session_id}/output.mp4", "-t"]
+# Combinazione
+args_completi = args_base + [hashtags]
+# Upload video to tiktok
+uploaderCLI(args_completi)
+# update_progress(session_id, 80, 4)
 
-# # Clean up temporary files
-# cartella = Path(f'/app/data/tmp/{session_id}')
-# if cartella.exists() and cartella.is_dir():
-#     shutil.rmtree(cartella)
+# Clean up temporary files
+cartella = Path(f'/app/data/tmp/{session_id}')
+if cartella.exists() and cartella.is_dir():
+    shutil.rmtree(cartella)

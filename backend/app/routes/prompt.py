@@ -5,14 +5,11 @@ from app.models import Base, Prompt, UploadedFile
 import os
 import shutil
 from typing import List, Optional
-import uuid
-import subprocess
-import sys
 import re
+from tasks import orchestrate_task
 
 
 # Carica le variabili d'ambiente
-
 
 DATABASE_URL = "sqlite:///../data/prompts.db"
 UPLOAD_DIRECTORY = "/app/data/uploaded_files"
@@ -75,17 +72,18 @@ async def upload_prompt_and_file(
         saved_file = unique_filename
         db.commit()
 
-    script_path = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', 'orchestrator.py'))
     try:
-        subprocess.Popen([sys.executable, script_path])
+        task = orchestrate_task.apply_async(args=[session_id])
     except Exception as e:
         print(f"Errore avvio orchestrator: {e}")
+        raise HTTPException(status_code=500, detail=f"Errore avvio orchestrator: {e}")
 
     return {
         "message": "Dati ricevuti correttamente. L'elaborazione è stata avviata.",
         "prompt_id": prompt_id,
         "session_id": session_id,
-        "file": saved_file
+        "file": saved_file,
+        "task_id": task.id
     }
 
 @router.get("/prompts/", summary="Restituisce tutti i prompt e il file associato")

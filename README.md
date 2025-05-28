@@ -1,18 +1,21 @@
 # EasyLearning
 Impara quello che vuoi guardando un video di TikTok!
 
-## Roadmap
 ### Fixes
 * upload loading page
-* limit file size
-* limit chars
-* limit to one doc
-* fix button
-* nuovo prompt = nuovo session id
-* uploaded files name
+* zoom when typing on iphone
+* icons on mobile
+* videos in docker volume
+* backend/broker redis?
+
+## Roadmap
 
 ### TikTok
 * autobackup docker images
+* funzione di ricerca per richieste uguali
+* alert su richieste pericolose con messaggio
+* aggiornamento db con campo alert
+* logo
 * outro
 * dividere query tra stem e non stem
 	* stem con tanti esempi

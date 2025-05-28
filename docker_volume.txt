@@ -1,0 +1,26 @@
+#build
+docker volume create doomlearningpy_data
+docker volume create doomlearningpy_videos
+
+
+#copy
+docker cp sweet_merkle:/app/data /tmp/data
+docker run --rm -v doomlearningpy_data:/backup -v /tmp/data:/data busybox cp -a /data/. /backup/
+
+docker cp sweet_merkle:/app/backend/videos /tmp/data2
+docker run --rm \
+  -v doomlearningpy_videos:/videos \
+  -v /tmp/data2:/data \
+  busybox cp -a /data/. /videos/
+
+
+#check
+docker run --rm -it -v doomlearningpy_data:/mnt busybox sh
+# poi esplora /mnt con ls, ecc.
+
+
+#rebuild
+docker run -d \
+  --name doomlearningpy \
+  -v doomlearningpy_data:/data \
+  doomlearningpy

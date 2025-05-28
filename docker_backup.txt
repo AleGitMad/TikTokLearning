@@ -1,0 +1,84 @@
+/opt/docker-backup/backup.sh
+```
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Parametri
+CONTAINER_NAME="app_prod"
+BACKUP_DIR="/data/backups/docker"
+RETENTION_DAYS=7
+TIMESTAMP="$(date -u +'%Y%m%dT%H%M%SZ')"
+
+mkdir -p "${BACKUP_DIR}/${CONTAINER_NAME}"
+
+echo "[INFO] Commit dell’immagine..."
+IMAGE_ID=$(docker commit "${CONTAINER_NAME}" "${CONTAINER_NAME}:backup-${TIMESTAMP}")
+
+echo "[INFO] Export image su tar..."
+docker save "${CONTAINER_NAME}:backup-${TIMESTAMP}" \
+  | gzip > "${BACKUP_DIR}/${CONTAINER_NAME}/${CONTAINER_NAME}_${TIMESTAMP}.tar.gz"
+
+echo "[INFO] Backup volume (se presente)..."
+# Esempio per volume chiamato app_prod_data
+docker run --rm \
+  -v app_prod_data:/volume:ro \
+  -v "${BACKUP_DIR}/${CONTAINER_NAME}":/backup \
+  busybox tar czf "/backup/${CONTAINER_NAME}_volume_${TIMESTAMP}.tar.gz" -C /volume .
+
+echo "[INFO] Retention policy ${RETENTION_DAYS} giorni..."
+find "${BACKUP_DIR}/${CONTAINER_NAME}" -type f -mtime +"${RETENTION_DAYS}" -delete
+
+echo "[INFO] Backup completato."
+```
+Permessi:
+chmod 750 /opt/docker-backup/backup.sh
+chown root /opt/docker-backup/backup.sh
+
+/etc/systemd/system/docker-backup.service
+```
+[Unit]
+Description=Esecuzione backup container Docker
+Requires=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/docker-backup/backup.sh
+Nice=10
+IOSchedulingClass=best-effort
+CapabilityBoundingSet=CAP_DAC_READ_SEARCH CAP_CHOWN
+PrivateTmp=yes
+ProtectSystem=strict
+ReadWritePaths=/backups
+ProtectHome=yes
+```
+
+
+/etc/systemd/system/docker-backup.timer
+```
+[Unit]
+Description=Schedulazione giornaliera backup container Docker
+
+[Timer]
+OnCalendar=*-*-* 03:00:00
+RandomizedDelaySec=15m
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+```
+# Bootstrap
+systemctl daemon-reload
+systemctl enable --now docker-backup.timer
+systemctl list-timers docker-backup.timer
+gunzip -c app_prod_20250524T030005Z.tar.gz | docker load
+docker volume create app_prod_data
+docker run --name app_prod_restore -d -v app_prod_data:/data <image_loaded>
+
+
+# Ripristino dati
+docker run --rm \
+  -v app_prod_data:/volume \
+  -v $(pwd):/backup \
+  busybox sh -c "cd /volume && tar xzf /backup/app_prod_volume_20250524T030005Z.tar.gz --strip 1"
+

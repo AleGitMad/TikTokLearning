@@ -24,7 +24,7 @@ RUN curl -fsSL https://deb.nodesource.com/setup_22.x -o nodesource_setup.sh && \
     rm -rf /var/lib/apt/lists/*
 
 # Imposta la directory di lavoro
-WORKDIR /
+WORKDIR /app
 
 # Installa le dipendenze Python
 COPY backend/requirements.txt /app/backend/requirements.txt
