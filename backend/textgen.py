@@ -4,10 +4,12 @@ from moviepy.editor import *
 import os
 from dotenv import load_dotenv
 
-load_dotenv(dotenv_path='./../ENVIRONMENT.env')
+load_dotenv(dotenv_path='/app/ENVIRONMENT.env')
 
 GOOGLE_API_KEY=os.getenv('GOOGLE_API_KEY')
 client = genai.Client(api_key=GOOGLE_API_KEY)
+
+isBackup = False
 
 def generate_text(client, queryName, promptUser, filepath=None):
     with open(queryName, 'r') as file:
@@ -25,9 +27,15 @@ def generate_text(client, queryName, promptUser, filepath=None):
                 mime_type='application/pdf',
             ))
 
-    response = client.models.generate_content(
-        model="gemini-2.0-flash",
-        contents=contents
+    if isBackup == False:
+        response = client.models.generate_content(
+            model="gemini-2.0-flash",
+            contents=contents
+        )
+    else:
+        response = client.models.generate_content(
+            model="gemini-2.0-flash-lite",
+            contents=contents
     )
 
     print(response.text)
@@ -41,9 +49,15 @@ def generate_hashtags(client, promptUser):
     prompt += f"\n{promptUser}"
     contents = [prompt]
 
-    response = client.models.generate_content(
-        model="gemini-2.0-flash",
-        contents=contents
+    if isBackup == False:
+        response = client.models.generate_content(
+            model="gemini-2.0-flash",
+            contents=contents
+        )
+    else:
+        response = client.models.generate_content(
+            model="gemini-2.0-flash-lite",
+            contents=contents
     )
 
     print(response.text)
@@ -77,7 +91,11 @@ def check_content_safety(client, promptUser):
         model="gemini-2.0-flash",
         contents=contents
     )
-    
+    if response.text.strip() == "ALLARME":
+        print("Contenuto non sicuro rilevato!")
+        return response
+    else:
+        print("Contenuto sicuro.")
     return response
 
 def rimuovi_intestazione(testo: str) -> str:
@@ -85,3 +103,10 @@ def rimuovi_intestazione(testo: str) -> str:
     if testo.startswith(intestazione):
         return testo[len(intestazione):].lstrip('\n').lstrip()
     return testo
+
+def is_503_exception(e):
+    """
+    Ritorna True se l'eccezione contiene un errore 503.
+    """
+    msg = str(e)
+    return "503" in msg or "Service Unavailable" in msg

@@ -1,0 +1,17 @@
+.venv
+.git
+
+__pycache__/
+*.pyc
+*.pyo
+
+**/node_modules
+
+/backend/videos
+/data
+
+.gitignore
+commands/
+commit_msg.txt
+image.tar
+README.md

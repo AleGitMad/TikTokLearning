@@ -95,5 +95,3 @@ def uploaderCLI(argv=None):
 
     else:
         eprint("Invalid subcommand. Use 'login' or 'upload' or 'show'.")
-
-

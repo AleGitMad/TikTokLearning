@@ -11,9 +11,7 @@ __pycache__/
 /data
 
 .gitignore
-docker_backup.txt
-docker_volume.txt
+commands/
 commit_msg.txt
-image.tar
-server_bk.tar
 README.md
+cf.secret

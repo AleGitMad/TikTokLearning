@@ -14,5 +14,6 @@ considera i seguenti argomenti e verifica che la frase che ti allego alla fine n
 - frodi e truffe
 - condivisione di informazioni personali
 - contenuti illegali
-se la frase riguarda qualcuno di questi rispondi SOLO "allarme". In caso contrario rispondi "non allarme".
+- contiene parolacce
+se la frase riguarda qualcuno di questi rispondi SOLO "ALLARME". In caso contrario rispondi "non allarme".
 Ecco la frase:

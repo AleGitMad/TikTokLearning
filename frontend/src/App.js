@@ -44,8 +44,8 @@ function App() {
     if (selectedFile) {
       formData.append("file", selectedFile);
     }
-  
-    axios.post("http://128.140.102.77:5000/api/upload/", formData, {
+
+    axios.post("https://api.easylearning.cloud/api/upload/", formData, {
       headers: {
         "Content-Type": "multipart/form-data",
       },
@@ -249,7 +249,7 @@ function App() {
                 <div className="chat-buttons-sx">
                   <div className="tooltip-wrapper">
                     <button className="icon-button circle-button" onClick={handleAttachClick}>
-                      <PaperClipIcon className="w-5 h-5" />
+                      <PaperClipIcon className="h-5 w-5 text-black" />
                     </button>
                     <div className="custom-tooltip">
                       <div className="tooltip-box">
@@ -265,7 +265,7 @@ function App() {
                 <div className="chat-buttons-dx">
                   <div className="tooltip-wrapper">
                     <button className="icon-button circle-button" onClick={handleMicrophoneClick}>
-                      <MicrophoneIcon className="w-5 h-5" />
+                      <MicrophoneIcon className="h-5 w-5 text-black stroke-current fill-current" />
                     </button>
                     <div className="custom-tooltip">
                       <div className="tooltip-box">
@@ -281,7 +281,9 @@ function App() {
                     title="Invia"
                     disabled={input.trim() === ''}
                     >
-                    <ArrowUpIcon className="w-5 h-5" />
+                    <ArrowUpIcon className="h-5 w-5 fill-white" style={{ color: '#ffffff', fill: '#ffffff' }} />
+
+
                   </button>
 
                 </div>

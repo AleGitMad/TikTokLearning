@@ -21,16 +21,18 @@ body, html, #root {
   font-weight: 800;
   font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
   text-align: center;
-  color: #3830a3;
+  color: #4F47D4;
 
 }
+
+
 
 .main-content {
   flex: 1;
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: 2rem;
+  padding: 0.7rem;
 }
 
 .input-area {
@@ -42,12 +44,12 @@ body, html, #root {
 }
 
 .prompt-label {
-  font-size: 1.8rem;
+  font-size: 1.7rem;
   margin-bottom: 18px;
   color: #000000;
   text-align: center;
   font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
-  font-weight: 600;
+  font-weight: 400;
   line-height: 1.4;
   
 }
@@ -60,9 +62,9 @@ body, html, #root {
 }
 
 .chat-label {
-  color: #999;
+  color: #8e8e8e;
   font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
-  font-size: 0.9rem;
+  font-size: 16px;
   margin-bottom: 0.3rem;
 }
 
@@ -74,7 +76,7 @@ body, html, #root {
   padding: 1.1rem;
   display: flex;
   flex-direction: column;
-  border: 1px solid #ccc;
+  border: 0.5px solid #e5e5e5;
   overflow: visible;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2)
 
@@ -88,7 +90,7 @@ body, html, #root {
   outline: none;
   background: transparent;
   font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
-  font-size: 0.9rem;          
+  font-size: 16px;          
   font-weight: 400;           
   line-height: 1.2;
 
@@ -126,19 +128,19 @@ body, html, #root {
   display: flex;
   justify-content: center;
   align-items: center;
-  color:#222;
+  color:#222 !important;
 }
 
 .send-button {
-  background-color: #3830a381;
+  background-color: #4F47D4;
   border: none;
-  color: white;
-  font-size: 1.1rem;
+  color: white !important;
+  fill: #ffffff !important;
+  font-size: 20px;
   padding: 0.4rem 0.7rem;
-  border-radius: 50%;
   cursor: pointer;
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
   display: flex;
   justify-content: center;
@@ -146,16 +148,26 @@ body, html, #root {
 }
 
 .send-button:hover {
-  background-color: #3830a3;
+  background-color: #443eb6;
+}
+
+.icon svg{
+  fill:#2a2a2a !important;
 }
 
 .send-button:disabled {
-  background-color: #cccccc;   /* Colore di sfondo quando disabilitato */
-  color: #888888;              /* Colore del testo quando disabilitato */
-  cursor: not-allowed;         /* Cursor tipico dei bottoni disabilitati */
-  border-color: #aaaaaa;       /* (opzionale) bordo più chiaro */
-  opacity: 1;                  /* (opzionale) per evitare che sia troppo trasparente */
+  background-color: #cccccc !important;
+  color: #888888 !important;
+  cursor: not-allowed !important;
+  border-color: #aaaaaa !important;
+  opacity: 1 !important;
 }
+
+button.send-button:disabled {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
 
 .icon-button,
 .send-button {
@@ -187,7 +199,7 @@ body, html, #root {
   border: 1px solid #ccc;
   animation: toastIn 0.3s ease;
   font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
-  font-weight: 500;
+  font-weight: 400;
 }
 
 @keyframes toastInCenter {
@@ -196,35 +208,61 @@ body, html, #root {
 }
 
 
-.icon-button {
+/* .icon-button {
   background: none;
   border: none;
   font-size: 1.2rem;
   cursor: pointer;
-}
+} */
 
+/* button allegati e microfono */
 .circle-button {
   width: 40px;
   height: 40px;
+  font-size: 20px;
+  padding: 0.4rem 0.7rem;
   border-radius: 50%;
-  background-color: #f0f0f0;
+  background-color: #ffffff;
   display: flex;
   justify-content: center;
   align-items: center;
   transition: background-color 0.2s ease;
 }
 
+/* === Fix Heroicons SVG su iOS/iPhone/Safari === */
+svg, .icon svg {
+  display: inline-block;
+  vertical-align: middle;
+  width: 1em;
+  height: 1em;
+  stroke-width: 1.5;
+  color: #2a2a2a;
+  fill: none;
+  stroke: currentColor;
+  shape-rendering: geometricPrecision;
+  -webkit-font-smoothing: antialiased;
+}
+
+
 .circle-button:hover {
-  background-color: #ddd;
+  background-color: #f0f0f0;
 }
 
 @media (hover: none) and (pointer: coarse), (max-width: 600px) {
   .send-button {
-    background-color: #3830a3 !important;
-    color: white !important;
+    background-color: #4F47D4 !important;
+    color: #ffff !important;
   }
 }
 
+@media (max-width: 600px) {
+  .tooltip-wrapper:hover .custom-tooltip,
+  .tooltip-wrapper:active .custom-tooltip,
+  .tooltip-wrapper:focus .custom-tooltip {
+    display: none !important;
+    pointer-events: none;
+  }
+}
 
 
 .tooltip-wrapper {
@@ -404,7 +442,7 @@ canvas {
   position: absolute;
   top: -6px;
   right: -6px;
-  background-color: #3730a3;
+  background-color: #443eb6;
   color: white;
   border: none;
   border-radius: 9999px;
@@ -525,7 +563,7 @@ canvas {
   border: none;
   border-radius: 9999px;
   background-color: #e0e7ff;
-  color: #3830a3;
+  color: #4F47D4;
   font-size: 0.85rem;
   font-weight: 500;
   font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
@@ -536,7 +574,7 @@ canvas {
 }
 
 .rounded-button:hover {
-  background-color: #3830a3;
+  background-color: #4F47D4;
   color: white;
 }
 
@@ -625,7 +663,7 @@ canvas {
 
 .loader-bar-fg {
   height: 100%;
-  background: #3830a3;
+  background: #4F47D4;
   transform-origin: left;
   transition: width 0.25s linear;
 }

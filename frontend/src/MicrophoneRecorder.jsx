@@ -125,7 +125,7 @@ import React, {
       formData.append("file", blob, "recording.webm");
     
       try {
-        const res = await axios.post("http://128.140.102.77:5000/api/transcribe/", formData);
+        const res = await axios.post("https://api.easylearning.cloud/api/transcribe/", formData);
         console.log("🧾 Risposta dal backend:", res.data);
         onTranscript(res.data.transcript);
         setTranscriptionDone(true);   // segna come completato

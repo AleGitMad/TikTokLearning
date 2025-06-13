@@ -1,12 +1,21 @@
 # EasyLearning
 Impara quello che vuoi guardando un video di TikTok!
 
+## Structure
+Backend: FastAPI  
+Message Queue: RabbitMQ <- (redis)  
+Worker: Celery (fastapi)  
+Reverse Proxy: Traefik (Caddy / Nginx)  
+Frontend: React
+
 ### Fixes
 * upload loading page
-* zoom when typing on iphone
-* icons on mobile
-* videos in docker volume
 * backend/broker redis?
+* SICUREZZAAAA
+* cleanup dockers (remove unnecessary files for specific dockers)
+* cleanup dependencies
+* cleanup project folder (remove node_modules and unused files)
+* rallenta video minecraft
 
 ## Roadmap
 

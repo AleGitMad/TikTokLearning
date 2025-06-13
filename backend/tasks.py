@@ -26,7 +26,7 @@ def orchestrate_task(self, session_id):
         queryName = f'queries/query3.txt'
         videoName = f'videos/video{val}.mp4'
 
-        res = requests.get(f"http://128.140.102.77:5000/api/prompts/")
+        res = requests.get(f"https://api.easylearning.cloud/api/prompts/")
         res.raise_for_status()
         data = res.json()
 
@@ -56,12 +56,17 @@ def orchestrate_task(self, session_id):
             os.makedirs(f'/app/data/tmp/{session_id}')
             os.makedirs(f'/app/data/output/{session_id}')
 
-        if textgen.double_check(textgen.client, promptUser).text == "allarme":
-            print("Prompt non valido")
-            exit(1)
+        if textgen.check_content_safety(textgen.client, promptUser).text.strip() == "ALLARME":
+            raise ValueError("Contenuto non sicuro")
             #TODO: send error to frontend
 
-        response = textgen.generate_text(textgen.client, queryName, promptUser, filepath)
+        try:
+            response = textgen.generate_text(textgen.client, queryName, promptUser, filepath)
+        except Exception as e:
+            if textgen.is_503_exception(e):
+                textgen.isBackup = True
+                # TODO: send error to frontend
+                response = textgen.generate_text(textgen.client, queryName, promptUser, filepath)
         # response_checked = textgen.double_check(textgen.client, response.text)
         response_checked = textgen.rimuovi_intestazione(response.text)
         print(response_checked)
@@ -75,16 +80,21 @@ def orchestrate_task(self, session_id):
         )
 
         # # Funzione per generare gli hashtag
-        hash_response = textgen.generate_hashtags(textgen.client, promptUser)
+        try:
+            hash_response = textgen.generate_hashtags(textgen.client, promptUser)
+        except Exception as e:
+            if textgen.is_503_exception(e):
+                textgen.isBackup = True
+                hash_response = textgen.generate_hashtags(textgen.client, promptUser)
         hashtags = hash_response.text.strip().replace('\n', ' ')
         hashtags = hashtags + " #easylearning #ripasso #riassunti #fyp #perte"
 
         # Argomenti base
-        args_base = ["upload", "--user", "mario", "-v", f"/app/data/output/{session_id}/output.mp4", "-t"]
+        args_base = ["upload", "--user", "easylearning", "-v", f"/app/data/output/{session_id}/output.mp4", "-t"]
         # Combinazione
         args_completi = args_base + [hashtags]
         # Upload video to tiktok
-        uploaderCLI(args_completi)
+        # uploaderCLI(args_completi)
         # update_progress(session_id, 80, 4)
 
         # Clean up temporary files

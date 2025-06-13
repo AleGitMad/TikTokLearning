@@ -1,23 +1,97 @@
+secrets:
+  cloudflare_api_token:
+    file: "/usr/include/cf.secret"
+
 services:
-  backend:
-    build: .
+  traefik:
+    image: "traefik:v3.4"
+    container_name: "traefik"
+    command:
+      #- "--log.level=DEBUG"
+      - "--api.insecure=true"
+      - "--providers.docker=true"
+      - "--providers.docker.exposedbydefault=false"
+      - "--entryPoints.web.address=:80"
+      - "--entryPoints.websecure.address=:443"
+      - "--certificatesresolvers.myresolver.acme.dnschallenge=true"
+      - "--certificatesresolvers.myresolver.acme.dnschallenge.provider=cloudflare"
+      #- "--certificatesresolvers.myresolver.acme.caserver=https://acme-staging-v02.api.letsencrypt.org/directory"
+      - "--certificatesresolvers.myresolver.acme.email=alessandro.maddalena.01@gmail.com"
+      - "--certificatesresolvers.myresolver.acme.storage=/letsencrypt/acme.json"
     ports:
-      - "5000:5000"
-      - "3000:3000"
-    depends_on:
-      - my_redis
+      - "80:80"
+      - "443:443"
+      - "8080:8080"
+    secrets:
+      - "cloudflare_api_token"
+    environment:
+      - CF_DNS_API_TOKEN_FILE="/usr/include/cf.secret"
+    volumes:
+      - "/letsencrypt:/letsencrypt"
+      - "/var/run/docker.sock:/var/run/docker.sock:ro"
+    networks:
+      - doomlearningpy-net
+    restart: always
+  
+  backend:
+    build:
+      # context: .
+      dockerfile: Dockerfile_b
+    working_dir: /app/backend
+    command: uvicorn app.main:app --host 0.0.0.0 --port 5000
+    # ports:
+    #   - "5000:5000"
     volumes:
       - doomlearningpy_data:/app/data
       - doomlearningpy_videos:/app/backend/videos
     networks:
       - doomlearningpy-net
-    # environment:
-  my_redis:
-    image: redis:latest
-    ports:
-      - "6379:6379"
+    depends_on:
+      - my_redis
+    restart: always
+    labels:
+    - "traefik.enable=true"
+    - "traefik.http.routers.backend.rule=Host(`api.easylearning.cloud`)"
+    - "traefik.http.routers.backend.entrypoints=websecure"
+    - "traefik.http.routers.backend.tls.certresolver=myresolver"
+
+  celery_worker:
+    build:
+      # context: .
+      dockerfile: Dockerfile_b
+    working_dir: /app/backend
+    command: celery -A tasks worker --loglevel=info
+    volumes:
+      - doomlearningpy_data:/app/data
+      - doomlearningpy_videos:/app/backend/videos
     networks:
       - doomlearningpy-net
+    depends_on:
+      - my_redis
+    restart: always
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile_f
+    command: npm start
+    # ports:
+    #   - "3000:3000"
+    networks:
+      - doomlearningpy-net
+    restart: always
+    labels:
+    - "traefik.enable=true"
+    - "traefik.http.routers.frontend.rule=Host(`easylearning.cloud`)"
+    - "traefik.http.routers.frontend.entrypoints=websecure"
+    - "traefik.http.routers.frontend.tls.certresolver=myresolver"
+
+
+  my_redis:
+    image: redis:latest
+    networks:
+      - doomlearningpy-net
+    restart: always
 
 volumes:
   doomlearningpy_data:

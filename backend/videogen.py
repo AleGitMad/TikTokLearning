@@ -88,7 +88,7 @@ def create_video(input_file, background_video, output_file, session_id):
                             audio_bitrate='192k',
                             preset='ultrafast', audio_codec='aac',
                             threads=4, verbose=False,
-                            ffmpeg_params=["-vf", f"subtitles={subtitle_path}:force_style='FontName=Verdana-Bold,FontSize=20,MarginV=200'"]
+                            ffmpeg_params=["-vf", f"subtitles={subtitle_path}:force_style='FontName=Montserrat,FontSize=24,MarginV=200,Outline=1,Shadow=1'"]
                             )
     # Chiudi le clip e libera le risorse
     bg_clip.close()
@@ -117,7 +117,7 @@ def create_video_test(background_video, output_file):
     bg_clip = VideoFileClip(background_video)
     max_start = bg_clip.duration - audio_clip.duration
     start_time = random.uniform(0, max_start)
-    end_time = start_time + audio_clip.duration
+    end_time = start_time + audio_clip.duration - 120
     bg_clip = bg_clip.subclip(start_time, end_time)
     print("Subclip selected.")
 
@@ -128,5 +128,5 @@ def create_video_test(background_video, output_file):
                             audio_bitrate='192k',
                             preset='speed', audio_codec='aac',
                             threads=4, verbose=False,
-                            ffmpeg_params=["-vf", "subtitles=combined.srt:force_style='FontName=Verdana-Bold,FontSize=20,MarginV=200'"]
+                            ffmpeg_params=["-vf", "subtitles=combined.srt:fontsdir='C\\:/Users/Alessandro/Projects/DoomLearningPy/font':fontfile=TikTokDisplay-Bold.ttf'"]
                             )

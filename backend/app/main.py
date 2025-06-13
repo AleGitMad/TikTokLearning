@@ -14,7 +14,7 @@ app = FastAPI(
 # Configurazione CORS
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # TODO aggiungi dominio
+    allow_origins=["https://easylearning.cloud"],
     allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
