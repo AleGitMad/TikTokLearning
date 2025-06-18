@@ -5,8 +5,11 @@ import { PaperClipIcon, ArrowUpIcon, MicrophoneIcon, DocumentTextIcon } from '@h
 import MicrophoneRecorder from './MicrophoneRecorder';
 import ShuttleAnimation from './ShuttleAnimation';
 import LoadingScreen from "./LoadingScreen";
-import SmartTooltip from './SmartTooltip';
+import logo from './logo.svg';
+import './TermsConditions.css'; 
+import './PrivacyPolicy.css';
 import { v4 as uuidv4 } from 'uuid';
+
 
 function generateSessionId() {
   return uuidv4();
@@ -135,7 +138,10 @@ function App() {
 
   return (
     <div className="app-container">
-      <header className="header">easyLearning</header>
+      <header className="header">
+        <img src={logo} alt="Logo" className="header-logo" />
+        <span className="header-title">EasyLearning</span>
+      </header>      
       {toastMessage && (
         <div className="custom-toast">{toastMessage}</div>
       )}
@@ -337,8 +343,15 @@ function App() {
 
 
 
-
+      <footer className="footer">
+        <div className="footer-scroll">
+          <a href="/termsconditions" className="footer-link">Termini e condizioni</a>
+          <a href="/privacypolicy" className="footer-link">Informativa sulla privacy</a>
+          {/* <a href="/termsconditions" className="footer-link">Cookie policy</a> */}
+        </div>
+      </footer>
     </div>
+    
   );
 }
 
