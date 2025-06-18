@@ -2,11 +2,18 @@ import React from 'react';
 import App from './App';
 
 import './TermsConditions.css'; 
+import ScrollToTopButton from './ScrollToTopButton';
+import { ArrowLeftIcon } from '@heroicons/react/24/outline';
+
+
 
 const TermsConditions = () => {
   return (
     <div className="terms-container">
-        <a href="/">Torna indietro</a>
+        <a href="/" className="back-link">
+        <ArrowLeftIcon className="back-icon" />
+        Torna indietro
+        </a>
       <h1>Termini e Condizioni d'uso del sito Easy Learning</h1>
       <p className="updated">Data di entrata in vigore: 18 giugno 2025</p>
 
@@ -97,6 +104,8 @@ In tutti gli altri casi (utenti professionali), il foro competente in via esclus
 <h2>Art. 11 - Contatti</h2>
 <p>Per qualsiasi domanda o comunicazione relativa ai presenti Termini, è possibile contattare il Titolare all'indirizzo email: <a href="mailto:info@easylearning.cloud">info@easylearning.cloud</a>
       </p>
+            <ScrollToTopButton />
+
     </div>
   );
 };

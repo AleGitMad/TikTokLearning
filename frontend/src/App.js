@@ -178,6 +178,7 @@ function App() {
           </div>
         </div>
       ) : (
+        <>
       <main className="main-content">
         <div className="input-area">
           <div className="prompt-label">Cosa studiamo oggi?</div>
@@ -304,54 +305,16 @@ function App() {
         </div>
 
       </main>
-      // {showShuttle && (
-      //   <ShuttleAnimation
-      //     onComplete={() => {
-      //       setShowShuttle(false);
-      //       setShowLoading(true); // mostra messaggio
-      //     }}
-      //   />
-      // )}
-
-      // {showLoading && (
-      //   <LoadingScreen
-      //     onComplete={() => {
-      //       setShowLoading(false);
-      //       setShowFinalMessage(true); // Al termine del loader, mostra la pagina finale
-      //     }}
-      //   />
-      // )}
-
-      // {showFinalMessage && (
-      //   <div className="tiktok-message-wrapper">
-      //     <div className="tiktok-message">
-      //       <p className="message-text">
-      //         Il tuo video è stato caricato sulla nostra pagina TikTok.<br />
-      //         Dovresti vederlo tra pochi secondi!
-      //       </p>
-      //       <div className="button-row">
-      //         <button className="rounded-button" onClick={handleNewPrompt}>
-      //           Nuovo prompt
-      //         </button>
-      //         <a className="rounded-button" href="https://tuo-link-app.it" target="_blank" rel="noopener noreferrer">
-      //           Scarica l'app
-      //         </a>
-      //       </div>
-      //     </div>
-      //   </div>
+ <footer className="footer">
+            <div className="footer-scroll">
+              <a href="/termsconditions" className="footer-link">Termini e condizioni</a>
+              <a href="/privacypolicy" className="footer-link">Informativa sulla privacy</a>
+            </div>
+          </footer>
+        </>
       )}
 
-
-
-      <footer className="footer">
-        <div className="footer-scroll">
-          <a href="/termsconditions" className="footer-link">Termini e condizioni</a>
-          <a href="/privacypolicy" className="footer-link">Informativa sulla privacy</a>
-          {/* <a href="/termsconditions" className="footer-link">Cookie policy</a> */}
-        </div>
-      </footer>
     </div>
-    
   );
 }
 

@@ -10,6 +10,30 @@
   text-align: justify;
 }
 
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  text-decoration: none;
+  color: #333;
+  font-weight: 500;
+  font-size: 0.75rem;
+  transition: color 0.2s ease;
+}
+
+.back-link:visited {
+  color: #333;
+}
+
+.back-link:hover {
+  color: #4F47D4;
+}
+
+.back-icon {
+  width: 15px;
+  height: 15px;
+}
+
 .terms-container h1 {
   font-size: 1.4rem;
   margin-bottom: 10px;

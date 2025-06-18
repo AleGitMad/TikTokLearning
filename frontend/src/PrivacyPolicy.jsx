@@ -2,12 +2,19 @@ import React from 'react';
 import App from './App';
 
 import './PrivacyPolicy.css'; 
+import ScrollToTopButton from './ScrollToTopButton';
+import { ArrowLeftIcon } from '@heroicons/react/24/outline';
+
+
 
 const PrivacyPolicy = () => {
   return (
     <div className="privacy-container">
-        <a href="/">Torna indietro</a>
-      <h1>Informativa sul trattamento dei dati personali</h1>
+        <a href="/" className="back-link">
+                <ArrowLeftIcon className="back-icon" />
+                Torna indietro
+        </a>      
+        <h1>Informativa sul trattamento dei dati personali</h1>
       <p className="updated">Data di entrata in vigore: 18 giugno 2025</p>
 
         <p> Questa informativa descrive le modalità di gestione del sito web <a href="https://easylearning.cloud">https://easylearning.cloud</a> ("Sito") in riferimento al trattamento dei dati personali degli utenti che lo consultano e che utilizzano i suoi servizi.
@@ -121,6 +128,8 @@ Questo Sito utilizza cookie. Per informazioni dettagliate, si prega di consultar
 <p>
 Il Titolare si riserva il diritto di aggiornare la presente informativa. Qualsiasi modifica sarà pubblicata su questa pagina e, se rilevante, notificata agli utenti.
 </p>
+      <ScrollToTopButton />
+
 </div>
   );
 };
