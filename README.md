@@ -3,9 +3,9 @@ Impara quello che vuoi guardando un video di TikTok!
 
 ## Structure
 Backend: FastAPI  
-Message Queue: RabbitMQ <- (redis)  
+Message Queue: Redis (<- RabbitMQ)  
 Worker: Celery (fastapi)  
-Reverse Proxy: Traefik (Caddy / Nginx)  
+Reverse Proxy: Traefik  
 Frontend: React
 
 ### Fixes
@@ -15,7 +15,10 @@ Frontend: React
 * cleanup dockers (remove unnecessary files for specific dockers)
 * cleanup dependencies
 * cleanup project folder (remove node_modules and unused files)
-* rallenta video minecraft
+* font titolo
+* colore footer
+* ENV variable for deployment/test url
+* video link on output page
 
 ## Roadmap
 

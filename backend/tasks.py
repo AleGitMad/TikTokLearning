@@ -4,11 +4,11 @@ import pathlib
 import random
 import textgen
 from videogen import create_video
-from tiktokUploadAPI import uploaderCLI
 from dotenv import load_dotenv
 import os
 import shutil
 from pathlib import Path
+from youtubeUploadAPI import upload_video, get_authenticated_service
 
 celery_app = Celery(
     'my_project',
@@ -23,7 +23,7 @@ def orchestrate_task(self, session_id):
 
         val = random.randint(1, 7)
 
-        queryName = f'queries/query3.txt'
+        queryName = f'queries/query5.txt'
         videoName = f'videos/video{val}.mp4'
 
         res = requests.get(f"https://api.easylearning.cloud/api/prompts/")
@@ -89,13 +89,15 @@ def orchestrate_task(self, session_id):
         hashtags = hash_response.text.strip().replace('\n', ' ')
         hashtags = hashtags + " #easylearning #ripasso #riassunti #fyp #perte"
 
-        # Argomenti base
-        args_base = ["upload", "--user", "easylearning", "-v", f"/app/data/output/{session_id}/output.mp4", "-t"]
-        # Combinazione
-        args_completi = args_base + [hashtags]
-        # Upload video to tiktok
-        # uploaderCLI(args_completi)
-        # update_progress(session_id, 80, 4)
+        # Upload video to Youtube
+        upload_video(
+            get_authenticated_service(),
+            file_path=f'/app/data/output/{session_id}/output.mp4',
+            title=promptUser,
+            description=f"{response_checked}\n\nHashtags: {hashtags} #Shorts",
+            category_id="27",  # Education
+            privacy="public"
+        )
 
         # Clean up temporary files
         cartella = Path(f'/app/data/tmp/{session_id}')

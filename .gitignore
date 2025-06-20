@@ -2,9 +2,10 @@
 __pycache__/
 *.pyc
 
-backend/tiktok_uploader/tiktok-signature/node_modules/
 backend/videos/
 backend/apt-rite-460111-j7-2488e3beeff8.json
+backend/client_secret.json
+backend/token.json
 
 commit_msg.txt
 ENVIRONMENT.env
