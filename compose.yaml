@@ -38,7 +38,7 @@ services:
       # context: .
       dockerfile: Dockerfile_b
     working_dir: /app/backend
-    command: uvicorn app.main:app --host 0.0.0.0 --port 5000
+    command: uvicorn app.main:app --host 0.0.0.0 --port 5000 --reload
     # ports:
     #   - "5000:5000"
     volumes:

@@ -9,6 +9,8 @@ import os
 import shutil
 from pathlib import Path
 from youtubeUploadAPI import upload_video, get_authenticated_service
+from app.routes.temp_file_access import register_temp_access
+from instagramUploadAPI import upload_video_to_instagram
 
 celery_app = Celery(
     'my_project',
@@ -79,24 +81,36 @@ def orchestrate_task(self, session_id):
             session_id=session_id,
         )
 
-        # # Funzione per generare gli hashtag
+        # Register temporary access for the output file
+        register_temp_access(session_id)
+
+        # Funzione per generare gli hashtag
         try:
-            hash_response = textgen.generate_hashtags(textgen.client, promptUser)
+            # hash_response = textgen.generate_hashtags(textgen.client, promptUser)
+            title_response = textgen.generate_title(textgen.client, promptUser)
         except Exception as e:
             if textgen.is_503_exception(e):
                 textgen.isBackup = True
-                hash_response = textgen.generate_hashtags(textgen.client, promptUser)
-        hashtags = hash_response.text.strip().replace('\n', ' ')
+                # hash_response = textgen.generate_hashtags(textgen.client, promptUser)
+                title_response = textgen.generate_title(textgen.client, promptUser)
+        # hashtags = hash_response.text.strip().replace('\n', ' ')
+        hashtags = ' '.join([word for word in title_response.text.split() if word.startswith('#')])
         hashtags = hashtags + " #easylearning #ripasso #riassunti #fyp #perte"
 
         # Upload video to Youtube
-        upload_video(
+        yt_response = upload_video(
             get_authenticated_service(),
             file_path=f'/app/data/output/{session_id}/output.mp4',
-            title=promptUser,
+            title=f"{title_response.text} #Shorts",
             description=f"{response_checked}\n\nHashtags: {hashtags} #Shorts",
             category_id="27",  # Education
             privacy="public"
+        )
+
+        # Upload video to Instagram
+        ig_response = upload_video_to_instagram(
+            video_url=f'https://api.easylearning.cloud/api/temp-file/{session_id}/output.mp4',
+            caption=f"{title_response.text} #easylearning #ripasso #riassunti #fyp #perte"
         )
 
         # Clean up temporary files
@@ -104,7 +118,9 @@ def orchestrate_task(self, session_id):
         if cartella.exists() and cartella.is_dir():
             shutil.rmtree(cartella)
 
-        return {"status": "success", "session_id": session_id, "output_file": f'/app/data/output/{session_id}/output.mp4'}
+        return {"status": "success", "session_id": session_id, "output_file": f'/app/data/output/{session_id}/output.mp4',
+                "link": f"https://www.youtube.com/watch?v={yt_response["id"]}",
+                "id": f"{ig_response}"}
 
     except Exception as exc:
         # Gestione errori

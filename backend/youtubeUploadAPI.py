@@ -38,15 +38,3 @@ def upload_video(youtube, file_path, title, description, category_id="27", priva
             print(f"Upload progress: {int(status.progress() * 100)}%")
     print("Upload complete. Video ID:", response["id"])
     return response
-
-# if __name__ == "__main__":
-#     youtube = get_authenticated_service()
-#     # Sostituisci "test_video.mp4" con il percorso del tuo video di test
-#     upload_video(
-#         youtube,
-#         file_path="backend/videos/video8.mp4",
-#         title,
-#         description="Video di test caricato tramite YouTube Data API e token persistente.",
-#         category_id="27",  # Education
-#         privacy="public"  # Puoi impostare "public" o "private" a seconda delle necessità
-#     )

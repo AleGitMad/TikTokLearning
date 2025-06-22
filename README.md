@@ -11,10 +11,10 @@ Frontend: React
 ### Fixes
 * upload loading page
 * backend/broker redis?
+* english (queries and website toggle)
+* dark mode
 * SICUREZZAAAA
-* cleanup dockers (remove unnecessary files for specific dockers)
 * cleanup dependencies
-* cleanup project folder (remove node_modules and unused files)
 * font titolo
 * colore footer
 * ENV variable for deployment/test url

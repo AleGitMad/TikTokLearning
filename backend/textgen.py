@@ -110,3 +110,25 @@ def is_503_exception(e):
     """
     msg = str(e)
     return "503" in msg or "Service Unavailable" in msg
+
+def generate_title(client, promptUser):
+    with open("queries/caption.txt", 'r') as file:
+        prompt = file.read()
+    
+    # Append the user prompt to the file content
+    prompt += f"\n{promptUser}"
+    contents = [prompt]
+
+    if isBackup == False:
+        response = client.models.generate_content(
+            model="gemini-2.0-flash",
+            contents=contents
+        )
+    else:
+        response = client.models.generate_content(
+            model="gemini-2.0-flash-lite",
+            contents=contents
+    )
+
+    print(response.text)
+    return response
