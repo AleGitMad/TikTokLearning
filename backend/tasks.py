@@ -97,21 +97,28 @@ def orchestrate_task(self, session_id):
         hashtags = ' '.join([word for word in title_response.text.split() if word.startswith('#')])
         hashtags = hashtags + " #easylearning #ripasso #riassunti #fyp #perte"
 
-        # Upload video to Youtube
-        yt_response = upload_video(
-            get_authenticated_service(),
-            file_path=f'/app/data/output/{session_id}/output.mp4',
-            title=f"{title_response.text} #Shorts",
-            description=f"{response_checked}\n\nHashtags: {hashtags} #Shorts",
-            category_id="27",  # Education
-            privacy="public"
-        )
 
-        # Upload video to Instagram
-        ig_response = upload_video_to_instagram(
-            video_url=f'https://api.easylearning.cloud/api/temp-file/{session_id}/output.mp4',
-            caption=f"{title_response.text} #easylearning #ripasso #riassunti #fyp #perte"
-        )
+        # check TEST MODE
+        if os.getenv("TEST_MODE") != "TRUE":
+            
+            # Upload video to Youtube
+            yt_response = upload_video(
+                get_authenticated_service(),
+                file_path=f'/app/data/output/{session_id}/output.mp4',
+                title=f"{title_response.text} #Shorts",
+                description=f"{response_checked}\n\nHashtags: {hashtags} #Shorts",
+                category_id="27",  # Education
+                privacy="public"
+            )
+
+            # Upload video to Instagram
+            ig_response = upload_video_to_instagram(
+                video_url=f'https://api.easylearning.cloud/api/temp-file/{session_id}/output.mp4',
+                caption=f"{title_response.text} #easylearning #ripasso #riassunti #fyp #perte"
+            )
+
+        else:
+            print("TEST MODE: Skipping video upload.")
 
         # Clean up temporary files
         cartella = Path(f'/app/data/tmp/{session_id}')

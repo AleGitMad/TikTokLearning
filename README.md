@@ -12,13 +12,15 @@ Frontend: React
 * upload loading page
 * backend/broker redis?
 * english (queries and website toggle)
+* pagina chi siamo
+* video 720p
 * dark mode
 * SICUREZZAAAA
 * cleanup dependencies
-* font titolo
 * colore footer
 * ENV variable for deployment/test url
 * video link on output page
+* compose images name
 
 ## Roadmap
 

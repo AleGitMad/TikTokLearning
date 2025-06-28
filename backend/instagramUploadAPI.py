@@ -51,6 +51,8 @@ def upload_video_to_instagram(video_url, caption):
         print("Uploading...")
         time.sleep(15)
         status = check_status(container_id)
+    if status == "FINISHED":
+        print("Upload completato con successo.")
     else:
         time.sleep(45)
 

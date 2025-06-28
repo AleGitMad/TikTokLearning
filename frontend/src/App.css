@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,200..1000;1,200..1000&display=swap');
 
 body, html, #root {
   height: 100%;
@@ -21,18 +21,16 @@ body, html, #root {
   display: flex;
   padding: 1rem;
   font-size: 26px;
-  font-weight: 1000;
+  font-weight: 700;
   letter-spacing: -0.5px;
   justify-content: center;
-  font-family: 'Comfortaa', cursive;
+  font-family: 'Nunito', sans-serif;
   text-align: center;
   color: #4F47D4;
   align-items: center;         /* allineamento verticale */
   gap: 8px;                   /* spazio tra icona e testo */
   padding: 16px 24px;
   /* overflow: hidden; */
-
-
 }
 
 .header-logo {

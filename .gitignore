@@ -6,6 +6,7 @@ backend/videos/
 backend/apt-rite-460111-j7-2488e3beeff8.json
 backend/client_secret.json
 backend/token.json
+tests/
 
 commit_msg.txt
 ENVIRONMENT.env

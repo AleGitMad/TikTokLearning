@@ -37,6 +37,8 @@ services:
     build:
       # context: .
       dockerfile: Dockerfile_b
+    image: "doomlearningpy_backend:latest"
+    container_name: doomlearningpy_backend
     working_dir: /app/backend
     command: uvicorn app.main:app --host 0.0.0.0 --port 5000 --reload
     # ports:
@@ -54,11 +56,15 @@ services:
     - "traefik.http.routers.backend.rule=Host(`api.easylearning.cloud`)"
     - "traefik.http.routers.backend.entrypoints=websecure"
     - "traefik.http.routers.backend.tls.certresolver=myresolver"
+    # environment:
+    #   - TEST_MODE=TRUE
 
   celery_worker:
     build:
       # context: .
       dockerfile: Dockerfile_b
+    image: "doomlearningpy_celery_worker:latest"
+    container_name: doomlearningpy_celery_worker
     working_dir: /app/backend
     command: celery -A tasks worker --loglevel=info
     volumes:
@@ -69,11 +75,15 @@ services:
     depends_on:
       - my_redis
     restart: always
+    # environment:
+    #   - TEST_MODE=TRUE
 
   frontend:
     build:
       context: ./frontend
       dockerfile: Dockerfile_f
+    image: "doomlearningpy_frontend:latest"
+    container_name: doomlearningpy_frontend
     command: npm start
     # ports:
     #   - "3000:3000"
@@ -88,7 +98,7 @@ services:
 
 
   my_redis:
-    image: redis:latest
+    image: "redis:latest"
     networks:
       - doomlearningpy-net
     restart: always

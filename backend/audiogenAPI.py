@@ -27,7 +27,7 @@ def generate_audio(voice_name: str, segment, index: int, session_id):
     audio_clip = AudioFileClip(audio_file)
     return audio_clip, audio_file
 
-def generate_final_audio(voice_name: str, text: str):
+def generate_final_audio(voice_name: str, text: str, session_id):
     language_code = "-".join(voice_name.split("-")[:2])
     text_input = tts.SynthesisInput(text=text)
     voice_params = tts.VoiceSelectionParams(
@@ -43,7 +43,7 @@ def generate_final_audio(voice_name: str, text: str):
         audio_config=audio_config,
     )
 
-    audio_file = f'temp_combined_audio.mp3'
+    audio_file = f'/app/data/tmp/{session_id}/temp_combined_audio.mp3'
     with open(audio_file, "wb") as out:
         out.write(response.audio_content)
 

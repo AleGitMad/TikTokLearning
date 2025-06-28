@@ -6,6 +6,11 @@ import subgenAPI as subgen
 import concurrent.futures
 import time
 from progress_utils import update_progress
+from moviepy.editor import AudioFileClip
+import numpy as np
+from CompAudioClip import CompAudioClip
+
+TARGET_FPS = 44100
 
 ### BEGIN UTILITY FUNCTIONS ###
 def generate_all_audio(segments, session_id):
@@ -36,6 +41,33 @@ def generate_all_audio(segments, session_id):
 
     return [clip for _, clip in audio_clips], [file for _, file in audio_files]
 
+def silent_clip(duration=0.1):
+    return AudioClip(
+        lambda t: np.zeros((t.shape[0], 2)) if not np.isscalar(t) else np.array([0.0, 0.0]),
+        duration=duration
+    ).set_fps(TARGET_FPS)
+
+def concatenate_audio_clips(audio_clips):
+    silence = silent_clip()
+
+    # Inserisce 100 ms di silenzio tra ciascuna clip
+    clips_with_silence = []
+    for i, clip in enumerate(audio_clips):
+        clips_with_silence.append(clip)
+        if i < len(audio_clips) - 1:
+            clips_with_silence.append(silence)
+
+    audio_clips = [c.set_fps(TARGET_FPS).audio_fadein(0.1).audio_fadeout(0.1) for c in clips_with_silence]
+
+    durations = [c.duration for c in audio_clips]
+    tt = np.cumsum([0]+durations)  # start times, and end time.
+    newclips = [c.set_start(t) for c, t in zip(audio_clips, tt)]
+
+    result = CompAudioClip(newclips).set_duration(tt[-1])
+
+    fpss = [c.fps for c in audio_clips if getattr(c, 'fps', None)]
+    result.fps = max(fpss) if fpss else None
+    return result
 
 def run_pipeline(input_text, session_id):
     segments = [{'text': r.strip()} for r in input_text.strip().split('\n') if r.strip()]
@@ -44,13 +76,12 @@ def run_pipeline(input_text, session_id):
     audio_clips, audio_files = generate_all_audio(segments, session_id)
 
     # Concatenate all audio clips
-    final_audio = concatenate_audioclips(audio_clips)
+    final_audio = concatenate_audio_clips(audio_clips)
     final_audio_file = f"/app/data/tmp/{session_id}/temp_combined_audio.mp3"
     final_audio.write_audiofile(final_audio_file)
     # update_progress(session_id, 20, 1)
 
     # Re-load the final audio file to clean temp files
-    from moviepy.editor import AudioFileClip
     final_audio = AudioFileClip(final_audio_file)
 
     # Generate one subtitle file from the full audio
@@ -60,9 +91,10 @@ def run_pipeline(input_text, session_id):
     # update_progress(session_id, 40, 2)
 
     # Clean up temporary files
-    for _, audio_file in enumerate(audio_files):
-        if os.path.exists(audio_file):
-            os.remove(audio_file)
+    if os.getenv("TEST_MODE") != "TRUE":
+        for _, audio_file in enumerate(audio_files):
+            if os.path.exists(audio_file):
+                os.remove(audio_file)
     return final_audio, final_audio_file, subtitle_file
 
 
