@@ -16,7 +16,6 @@ Frontend: React
 * video 720p
 * dark mode
 * SICUREZZAAAA
-* cleanup dependencies
 * colore footer
 * ENV variable for deployment/test url
 * video link on output page

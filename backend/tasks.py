@@ -11,6 +11,7 @@ from pathlib import Path
 from youtubeUploadAPI import upload_video, get_authenticated_service
 from app.routes.temp_file_access import register_temp_access
 from instagramUploadAPI import upload_video_to_instagram
+import concurrent.futures
 
 celery_app = Celery(
     'my_project',
@@ -25,7 +26,7 @@ def orchestrate_task(self, session_id):
 
         val = random.randint(1, 7)
 
-        queryName = f'queries/query5.txt'
+        queryName = f'queries/query6.txt'
         videoName = f'videos/video{val}.mp4'
 
         res = requests.get(f"https://api.easylearning.cloud/api/prompts/")
@@ -41,13 +42,18 @@ def orchestrate_task(self, session_id):
             if el["prompt"]:
                 promptUser = el["prompt"]
                 session_id = el["session_id"]
-                # Se c'è un file associato, prendi direttamente il file (che ora è singolo)
-                if el.get("file"):  # supponendo che il backend restituisca 'file', non più 'files'
-                    filepath = pathlib.Path("uploaded_files") / el["file"]
-                elif el.get("files"):  # per retrocompatibilità se la risposta non è stata aggiornata
-                    if el["files"]:
-                        filepath = pathlib.Path("uploaded_files") / el["files"][0]["filename"]
-                break
+                
+                # Costruisci il path del file usando session_id
+                filepath = pathlib.Path("/app/data/uploaded_files") / f"{el["file"]}"
+                
+                # Verifica se il file esiste effettivamente
+                if filepath.exists():
+                    # File trovato, puoi usare filepath
+                    break
+                else:
+                    # Nessun file per questa sessione
+                    filepath = None
+                    break
 
         print(f"Prompt: {promptUser}")
         print(f"Session ID: {session_id}")
@@ -100,22 +106,42 @@ def orchestrate_task(self, session_id):
 
         # check TEST MODE
         if os.getenv("TEST_MODE") != "TRUE":
-            
-            # Upload video to Youtube
-            yt_response = upload_video(
-                get_authenticated_service(),
-                file_path=f'/app/data/output/{session_id}/output.mp4',
-                title=f"{title_response.text} #Shorts",
-                description=f"{response_checked}\n\nHashtags: {hashtags} #Shorts",
-                category_id="27",  # Education
-                privacy="public"
-            )
 
-            # Upload video to Instagram
-            ig_response = upload_video_to_instagram(
-                video_url=f'https://api.easylearning.cloud/api/temp-file/{session_id}/output.mp4',
-                caption=f"{title_response.text} #easylearning #ripasso #riassunti #fyp #perte"
-            )
+            with concurrent.futures.ThreadPoolExecutor(max_workers=2) as executor:
+                # Eseguiamo f e g in parallelo
+                # future_f = executor.submit(upload_video(
+                #     get_authenticated_service(),
+                #     file_path=f'/app/data/output/{session_id}/output.mp4',
+                #     title=f"{title_response.text.rstrip()} #Shorts",
+                #     description=f"{response_checked}\n\nHashtags: {hashtags} #Shorts",
+                #     category_id="27",  # Education
+                #     privacy="public"
+                # ))
+                future_g = executor.submit(
+                    upload_video_to_instagram,
+                    video_url=f'https://api.easylearning.cloud/api/temp-file/{session_id}/output.mp4',
+                    caption=f"{title_response.text.rstrip()} #easylearning #ripasso #riassunti #fyp #perte"
+                )
+
+                # Aspettiamo che entrambi completino
+                # yt_response = future_f.result()
+                ig_response = future_g.result()
+            
+            # # Upload video to Youtube
+            # yt_response = upload_video(
+            #     get_authenticated_service(),
+            #     file_path=f'/app/data/output/{session_id}/output.mp4',
+            #     title=f"{title_response.text} #Shorts",
+            #     description=f"{response_checked}\n\nHashtags: {hashtags} #Shorts",
+            #     category_id="27",  # Education
+            #     privacy="public"
+            # )
+
+            # # Upload video to Instagram
+            # ig_response = upload_video_to_instagram(
+            #     video_url=f'https://api.easylearning.cloud/api/temp-file/{session_id}/output.mp4',
+            #     caption=f"{title_response.text} #easylearning #ripasso #riassunti #fyp #perte"
+            # )
 
         else:
             print("TEST MODE: Skipping video upload.")
@@ -126,7 +152,7 @@ def orchestrate_task(self, session_id):
             shutil.rmtree(cartella)
 
         return {"status": "success", "session_id": session_id, "output_file": f'/app/data/output/{session_id}/output.mp4',
-                "link": f"https://www.youtube.com/watch?v={yt_response["id"]}",
+                # "link": f"https://www.youtube.com/watch?v={yt_response["id"]}",
                 "id": f"{ig_response}"}
 
     except Exception as exc:

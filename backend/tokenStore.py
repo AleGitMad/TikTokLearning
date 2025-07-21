@@ -28,5 +28,5 @@ def get_authenticated_service():
             token.write(creds.to_json())
     return googleapiclient.discovery.build("youtube", "v3", credentials=creds)
 
-# Uso:
-youtube = get_authenticated_service()
+# # Uso:
+# youtube = get_authenticated_service()

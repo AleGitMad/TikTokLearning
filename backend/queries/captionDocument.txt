@@ -1,0 +1,3 @@
+Considera la frase e il documento allegati. A partire da quelli ricava un titolo per il mio tiktok e uno o più hashtag che ne descrivono il contenuto.
+Ad esempio se la frase è: "spiegami d'annunzio e fai dei collegamenti per la prova orale di maturità" dovrai restituire SOLO E SOLTANTO il seguente testo: "D'annunzio e collegamenti per la maturità #dannunzio #maturità"
+Considera quindi la frase:

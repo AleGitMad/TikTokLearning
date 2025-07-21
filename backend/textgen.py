@@ -8,6 +8,7 @@ load_dotenv(dotenv_path='/app/ENVIRONMENT.env')
 
 GOOGLE_API_KEY=os.getenv('GOOGLE_API_KEY')
 client = genai.Client(api_key=GOOGLE_API_KEY)
+model = "gemini-2.5-flash"
 
 isBackup = False
 
@@ -29,12 +30,12 @@ def generate_text(client, queryName, promptUser, filepath=None):
 
     if isBackup == False:
         response = client.models.generate_content(
-            model="gemini-2.0-flash",
+            model=f"{model}",
             contents=contents
         )
     else:
         response = client.models.generate_content(
-            model="gemini-2.0-flash-lite",
+            model=f"{model}-lite",
             contents=contents
     )
 
@@ -51,12 +52,12 @@ def generate_hashtags(client, promptUser):
 
     if isBackup == False:
         response = client.models.generate_content(
-            model="gemini-2.0-flash",
+            model=f"{model}",
             contents=contents
         )
     else:
         response = client.models.generate_content(
-            model="gemini-2.0-flash-lite",
+            model=f"{model}-lite",
             contents=contents
     )
 
@@ -72,7 +73,7 @@ def double_check(client, old_response):
     contents = [prompt]
 
     response = client.models.generate_content(
-        model="gemini-2.0-flash",
+        model=f"{model}",
         contents=contents
     )
 
@@ -88,7 +89,7 @@ def check_content_safety(client, promptUser):
     contents = [prompt]
 
     response = client.models.generate_content(
-        model="gemini-2.0-flash",
+        model=f"{model}",
         contents=contents
     )
     if response.text.strip() == "ALLARME":
@@ -112,7 +113,7 @@ def is_503_exception(e):
     return "503" in msg or "Service Unavailable" in msg
 
 def generate_title(client, promptUser):
-    with open("queries/caption.txt", 'r') as file:
+    with open("queries/captionDocument.txt", 'r') as file:
         prompt = file.read()
     
     # Append the user prompt to the file content
@@ -121,12 +122,12 @@ def generate_title(client, promptUser):
 
     if isBackup == False:
         response = client.models.generate_content(
-            model="gemini-2.0-flash",
+            model=f"{model}",
             contents=contents
         )
     else:
         response = client.models.generate_content(
-            model="gemini-2.0-flash-lite",
+            model=f"{model}-lite",
             contents=contents
     )
 

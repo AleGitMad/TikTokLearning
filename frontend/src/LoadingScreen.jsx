@@ -13,7 +13,7 @@ const PHRASES = [
   "Generazione audio…",
   "Generazione sottotitoli…",
   "Montaggio video…",
-  "Caricamento su TikTok…",
+  "Caricamento su Instagram",
 ];
 
 /* === FUNZIONE DI MAPPING TEMPO → PROGRESS === */

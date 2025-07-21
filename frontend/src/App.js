@@ -38,11 +38,18 @@ function App() {
   const handleSend = () => {
     if (!input && !selectedFile) {
       // Eventuale feedback: nessun dato da inviare
+      showToast("Inserisci un prompt o carica un file.");
+      return;
+    }
+    
+    // Il backend richiede sempre un prompt
+    if (!input) {
+      showToast("Il prompt è obbligatorio.");
       return;
     }
   
     const formData = new FormData();
-    if (input) formData.append("prompt", input);
+    formData.append("prompt", input);
     formData.append("session_id", sessionId);
     if (selectedFile) {
       formData.append("file", selectedFile);
@@ -67,7 +74,14 @@ function App() {
           setShowLoading(true);   // Attiva la pagina loader
         }, 3000); // adatta il delay se vuoi dopo l'animazione shuttle
       })
-      .catch(err => { /* ... */ });
+      .catch(err => {
+        console.error('Errore upload:', err);
+        if (err.response && err.response.data && err.response.data.detail) {
+          showToast(err.response.data.detail);
+        } else {
+          showToast("Errore durante l'invio. Riprova.");
+        }
+      });
   };
   
   const showToast = (msg) => {
@@ -161,19 +175,19 @@ function App() {
             }}
           />
       ) : showFinalMessage ? (
-        <div className="tiktok-message-wrapper">
-          <div className="tiktok-message">
+        <div className="instagram-message-wrapper">
+          <div className="instagram-message">
             <p className="message-text">
-              Il tuo video è stato caricato sulla nostra pagina TikTok.<br />
+              Il tuo video è stato caricato sulla nostra pagina Instagram.<br />
               Dovresti vederlo tra pochi secondi, mentre aspetti scopri anche gli altri contenuti pubblicati!
             </p>
             <div className="button-row">
               <button className="rounded-button" onClick={handleNewPrompt}>
                 Nuovo prompt
               </button>
-              {/* <a className="rounded-button" href="https://tuo-link-app.it" target="_blank" rel="noopener noreferrer">
-                Scarica l'app
-              </a> */}
+              <a className="rounded-button" href="https://www.instagram.com/easylearning.cloud/" target="_blank" rel="noopener noreferrer">
+                Vai sulla nostra pagina
+              </a>
             </div>
           </div>
         </div>
@@ -286,7 +300,7 @@ function App() {
                     className="send-button"
                     onClick={handleSend}
                     title="Invia"
-                    disabled={input.trim() === ''}
+                    disabled={input.trim() === '' && !selectedFile}
                     >
                     <ArrowUpIcon className="h-5 w-5 fill-white" style={{ color: '#ffffff', fill: '#ffffff' }} />
 

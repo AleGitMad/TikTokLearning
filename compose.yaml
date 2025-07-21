@@ -21,7 +21,7 @@ services:
     ports:
       - "80:80"
       - "443:443"
-      - "8080:8080"
+      # - "8080:8080"
     secrets:
       - "cloudflare_api_token"
     environment:
@@ -56,8 +56,8 @@ services:
     - "traefik.http.routers.backend.rule=Host(`api.easylearning.cloud`)"
     - "traefik.http.routers.backend.entrypoints=websecure"
     - "traefik.http.routers.backend.tls.certresolver=myresolver"
-    # environment:
-    #   - TEST_MODE=TRUE
+    environment:
+      - TEST_MODE=TRUE
 
   celery_worker:
     build:
@@ -75,8 +75,8 @@ services:
     depends_on:
       - my_redis
     restart: always
-    # environment:
-    #   - TEST_MODE=TRUE
+    environment:
+      - TEST_MODE=TRUE
 
   frontend:
     build:
